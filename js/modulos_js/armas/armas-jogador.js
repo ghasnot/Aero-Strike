@@ -18,6 +18,30 @@
             rotation: [0, Math.PI / 2, 0],
             size: 0.85,
           },
+          mini: {
+            src: "models/guns/mini spray/mini-spray.glb",
+            position: [0.16, -0.18, -0.6],
+            rotation: [0, Math.PI / 2, 0],
+            size: 0.85,
+          },
+          nova: {
+            src: "models/guns/bolhão nova/nova.glb",
+            position: [0.16, -0.18, -0.6],
+            rotation: [0, Math.PI / 2, 0],
+            size: 0.85,
+          },
+          neg: {
+            src: "models/guns/mangueirão negev/negev.glb",
+            position: [0.16, -0.18, -0.6],
+            rotation: [0, Math.PI / 2, 0],
+            size: 0.85,
+          },
+          ak: {
+            src: "models/guns/fuzil de borracha/borracha.glb",
+            position: [0.16, -0.18, -0.6],
+            rotation: [0, Math.PI / 2, 0],
+            size: 0.85,
+          },
         },
         weaponModelHolders = new Map(),
         weaponModelLoader = new THREE.GLTFLoader();
