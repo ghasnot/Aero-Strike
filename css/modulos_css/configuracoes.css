@@ -1,0 +1,173 @@
+#cfg {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: none;
+  z-index: 7;
+  width: min(560px, 94vw);
+  max-height: 86vh;
+  overflow: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  padding: 18px 22px;
+  color: #06466e;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.92),
+    rgba(220, 245, 255, 0.86)
+  );
+}
+.sprprev {
+  display: block;
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  background: rgba(6, 70, 110, 0.12);
+  border: 1px solid #fff;
+  border-radius: 8px;
+}
+.ct {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+  border-bottom: 2px solid #fff;
+}
+.ct span {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 8px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: center;
+  border-bottom: 3px solid transparent;
+}
+.ct .on {
+  border-color: #1fb4f5;
+}
+#cfg label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin: 12px 0;
+  font-weight: 700;
+  font-size: 13px;
+}
+#cfg input[type="range"] {
+  width: 50%;
+}
+.kg {
+  display: grid;
+  grid-template-columns: 1fr 170px;
+  gap: 6px 10px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+#cfg button {
+  font-size: 12px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  letter-spacing: 1px;
+}
+.cf {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+#p2p {
+  width: min(580px, 92vw);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid #fff;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+#p2p textarea {
+  height: 46px;
+  resize: none;
+  border-radius: 4px;
+  border: 1px solid #fff;
+  background: rgba(255, 255, 255, 0.35);
+  color: #fff;
+  font: 11px monospace;
+  padding: 6px;
+}
+#p2p textarea::placeholder {
+  color: rgba(255, 255, 255, 0.8);
+}
+#p2p .r {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#p2p button {
+  font-size: 11px;
+  padding: 7px 12px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.3);
+  box-shadow: none;
+}
+#lb {
+  overflow-y: auto;
+}
+#onl {
+  flex-direction: column;
+}
+#omd button.on {
+  background: #7dff5a !important;
+  color: #06466e !important;
+}
+#omd button,
+#opn button {
+  font-size: 11px;
+  padding: 8px 14px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.3);
+  box-shadow: none;
+}
+#onl .r {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#opn {
+  width: min(580px, 92vw);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid #fff;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+#opn textarea {
+  height: 46px;
+  resize: none;
+  border-radius: 4px;
+  border: 1px solid #fff;
+  background: rgba(255, 255, 255, 0.35);
+  color: #fff;
+  font: 11px monospace;
+  padding: 6px;
+}
+#opn textarea::placeholder {
+  color: rgba(255, 255, 255, 0.8);
+}
+#opn small {
+  text-align: center;
+}

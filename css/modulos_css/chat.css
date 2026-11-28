@@ -1,0 +1,38 @@
+#chat {
+  position: absolute;
+  left: 22px;
+  bottom: 126px;
+  width: min(380px, 62vw);
+}
+#chl {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.cm {
+  background: rgba(6, 40, 70, 0.62);
+  color: #fff;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font: 600 13px sans-serif;
+  word-break: break-word;
+}
+.cm b.tn {
+  color: #ffb86b;
+}
+.cm b.cn {
+  color: #7fb8ff;
+}
+#chi {
+  display: none;
+  pointer-events: auto;
+  margin-top: 6px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #fff;
+  background: rgba(255, 255, 255, 0.88);
+  font: 600 13px sans-serif;
+  color: #06466e;
+}

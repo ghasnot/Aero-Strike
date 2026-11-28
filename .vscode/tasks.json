@@ -1,0 +1,213 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Formatar HTML e CSS",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"--yes",
+				"prettier",
+				"--write",
+				"index.html",
+				"css/style.css",
+				"css/modulos_css/*.css"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Validar projeto",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"--yes",
+				"prettier",
+				"--check",
+				"index.html",
+				"css/style.css",
+				"css/modulos_css/*.css"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Verificar caminhos e sintaxe",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const fs=require('fs'),path=require('path'),cp=require('child_process');const main=fs.readFileSync('js/main.js','utf8');const paths=[...main.matchAll(/\"([^\"]+\\.js)\"/g)].map(m=>path.join('js','modulos_js',m[1])).filter(p=>p!==path.join('js','modulos_js',''));let erro=false;for(const p of paths){if(!fs.existsSync(p)){console.error('Ausente:',p);erro=true}else{const r=cp.spawnSync(process.execPath,['--check',p],{encoding:'utf8'});if(r.status!==0){console.error(r.stderr||r.stdout);erro=true}}}if(erro)process.exit(1);console.log(paths.length+' módulos encontrados e com sintaxe válida.')"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Validar modulos existentes",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".copilot-validar-modulos.js"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Separar responsabilidades combinadas",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".copilot-separar-responsabilidades.js"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Verificar estado git",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"--no-pager",
+				"status",
+				"--short"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Restaurar modulos antes da separacao",
+			"type": "shell",
+			"command": "C:\\Program Files\\Git\\cmd\\git.exe",
+			"args": [
+				"--no-pager",
+				"status",
+				"--short"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Consultar git",
+			"type": "shell",
+			"command": "C:/Program Files/Git/cmd/git.exe",
+			"args": [
+				"--no-pager",
+				"status",
+				"--short"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Restaurar HTML original",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".copilot-restaurar-original.js"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Reconstruir modulos originais",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".copilot-reconstruir-modulos.js"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Dividir responsabilidades restauradas",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".copilot-dividir-por-responsabilidade.js"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Validar modulos separados",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".copilot-validar-caminhos.js"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Baixar fonte faltantes",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".copilot-restaurar-faltantes.js"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Restaurar prefixos inventario itens",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".copilot-restaurar-prefixos.js"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Validar caminhos finais",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const fs=require('fs'),path=require('path'),cp=require('child_process');const main=fs.readFileSync('js/main.js','utf8');const ps=[...main.matchAll(/\"([^\"]+\\.js)\"/g)].map(m=>path.join('js','modulos_js',m[1])).filter(p=>p!==path.join('js','modulos_js',''));let bad=false;for(const p of ps){if(!fs.existsSync(p)){console.error('Ausente:',p);bad=true}else{const r=cp.spawnSync(process.execPath,['--check',p],{encoding:'utf8'});if(r.status!==0){console.error(r.stderr||r.stdout);bad=true}}}if(bad)process.exit(1);console.log(ps.length+' módulos encontrados e válidos.')"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Executar validacao final",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				".copilot-validar-final.js"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Formatar HTML restaurado",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"--yes",
+				"prettier",
+				"--write",
+				"index.html"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		}
+	]
+}

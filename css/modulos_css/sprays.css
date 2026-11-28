@@ -1,0 +1,62 @@
+#sprw {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 300px;
+  height: 300px;
+  margin: -150px 0 0 -150px;
+  display: none;
+  z-index: 6;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(6, 40, 70, 0.35) 0 30%,
+    rgba(6, 40, 70, 0.6) 31% 100%
+  );
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 8px 30px rgba(0, 50, 90, 0.5);
+}
+#sprw .sq {
+  position: absolute;
+  width: 92px;
+  height: 92px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  border: 3px solid rgba(255, 255, 255, 0.7);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #fff;
+  font: 800 22px sans-serif;
+  transition: transform 0.08s;
+}
+#sprw .sq img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#sprw .sq.no {
+  opacity: 0.45;
+}
+#sprw .sq.top {
+  left: 104px;
+  top: 8px;
+}
+#sprw .sq.bottom {
+  left: 104px;
+  bottom: 8px;
+}
+#sprw .sq.left {
+  left: 8px;
+  top: 104px;
+}
+#sprw .sq.right {
+  right: 8px;
+  top: 104px;
+}
+#sprw .sq.on {
+  border-color: #7dff5a;
+  box-shadow: 0 0 18px #7dff5a;
+  transform: scale(1.12);
+}

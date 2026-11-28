@@ -1,0 +1,62 @@
+const arquivosDoJogo = [
+  "sistema/inicializacao-jogo.js",
+  "mundo/mundo-cenario.js",
+  "mundo/arena-bolhas.js",
+  "armas/armas-bolhas.js",
+  "armas/armas-jogador.js",
+  "armas/estado-combate.js",
+  "mundo/mapas-geracao.js",
+  "interface/interface-loja.js",
+  "armas/modificadores-classicos.js",
+  "armas/areas-granadas.js",
+  "armas/armas-granadas-lancamento.js",
+  "armas/armas-faca-equipamento.js",
+  "interface/menus-inicio.js",
+  "mundo/editor-mapas.js",
+  "rede/rede-online-conexao.js",
+  "interface/selecao-times.js",
+  "sistema/configuracoes-jogo.js",
+  "interface/chat-jogadores.js",
+  "rede/rede-p2p.js",
+  "rede/painel-rede.js",
+  "itens/inventario-loja.js",
+  "modos/recompensas-partida.js",
+  "interface/killfeed-interface.js",
+  "audio/musica-som.js",
+  "modos/modos-partida.js",
+  "armas/mira-personalizada.js",
+  "modos/gun-game.js",
+  "interface/menu-pausa.js",
+  "rede/rede-granadas-barreiras.js",
+  "itens/drops-itens.js",
+  "interface/nome-jogador.js",
+  "interface/avatar-perfil.js",
+  "interface/spray-roda.js",
+  "interface/inspecao-arma.js",
+  "interface/codigos-promocionais.js",
+  "audio/efeitos-sonoros.js",
+  "modos/modo-captura-bandeira.js",
+  "sistema/loop-jogo.js",
+];
+
+function carregarModulo(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () =>
+      reject(new Error("Não foi possível carregar o módulo: " + src));
+    document.head.appendChild(script);
+  });
+}
+
+async function iniciarJogo() {
+  for (const arquivo of arquivosDoJogo)
+  {
+    await carregarModulo("js/modulos_js/" + arquivo);
+  }
+}
+
+iniciarJogo().catch((erro) => {
+  console.error("Erro ao iniciar o jogo:", erro);
+});
