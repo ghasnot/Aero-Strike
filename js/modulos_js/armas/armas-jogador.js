@@ -20,27 +20,28 @@
           },
           mini: {
             src: "models/guns/mini spray/mini-spray.glb",
-            position: [0.16, -0.18, -0.6],
-            rotation: [0, Math.PI / 2, 0],
+            position: [0.16, -0.18, -0.48],
+            rotation: [0, Math.PI / 2 + 0.05, 0],
             size: 0.85,
+            screenRotation: 1.4,
           },
           nova: {
             src: "models/guns/bolhão nova/nova.glb",
-            position: [0.16, -0.18, -0.6],
+            position: [0.16, -0.18, -0.48],
             rotation: [0, Math.PI / 2, 0],
             size: 0.85,
           },
           neg: {
             src: "models/guns/mangueirão negev/negev.glb",
             position: [0.16, -0.18, -0.6],
-            rotation: [0, Math.PI / 2, 0],
+            rotation: [0, Math.PI / 2 + 0.12, 0],
             size: 0.85,
           },
           ak: {
             src: "models/guns/fuzil de borracha/borracha.glb",
             position: [0.16, -0.18, -0.6],
             rotation: [0, Math.PI / 2, 0],
-            size: 0.85,
+            size: 1,
           },
         },
         weaponModelHolders = new Map(),
@@ -48,6 +49,7 @@
       Object.entries(weaponModelConfigs).forEach(([weapon, config]) => {
         const holder = new THREE.Group();
         holder.visible = false;
+        holder.rotation.z = config.screenRotation || 0;
         gun.add(holder);
         weaponModelHolders.set(weapon, holder);
         weaponModelLoader.load(
