@@ -552,6 +552,8 @@ const BD = {
         if (def.texture) tex.flipY = false;
         tex.anisotropy = R.capabilities.getMaxAnisotropy();
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        if (def.collection === "leopardo" && def.weapon !== "rolha")
+          tex.repeat.set(4, 4);
         tex.minFilter = THREE.LinearMipmapLinearFilter;
         tex.magFilter = THREE.LinearFilter;
         tex.generateMipmaps = true;
