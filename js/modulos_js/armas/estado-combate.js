@@ -334,15 +334,49 @@
         });
         $("ov").classList.add("show");
       }
+      function applyWeaponModelSkin(holder, texture) {
+        holder.traverse((part) => {
+          if (!part.isMesh) return;
+          const data = part.userData;
+          if (!data.baseSkinMaterial) data.baseSkinMaterial = part.material;
+          if (!texture) {
+            part.material = data.baseSkinMaterial;
+            return;
+          }
+          if (!data.skinMaterial) {
+            const clone = (material) => {
+              const copy = material.clone();
+              if (copy.color) copy.color.setHex(0xffffff);
+              return copy;
+            };
+            data.skinMaterial = Array.isArray(data.baseSkinMaterial)
+              ? data.baseSkinMaterial.map(clone)
+              : clone(data.baseSkinMaterial);
+          }
+          const materials = Array.isArray(data.skinMaterial)
+            ? data.skinMaterial
+            : [data.skinMaterial];
+          materials.forEach((material) => {
+            material.map = texture;
+            material.needsUpdate = true;
+          });
+          part.material = data.skinMaterial;
+        });
+      }
       function setGun() {
         const w = WP[wk],
           skin = equippedSkin(wk),
           def = skin && skinDefinition(skin.skin),
           map = def ? skinTexture(def) : null,
-          useRolhaModel = wk === "rolha" && rolhaModelHolder.children.length > 0;
-        rolhaModelHolder.visible = useRolhaModel;
+          modelHolder = weaponModelHolders.get(wk),
+          useWeaponModel = !!modelHolder && modelHolder.children.length > 0;
+        weaponModelHolders.forEach((holder, weapon) => {
+          const selected = weapon === wk && useWeaponModel;
+          holder.visible = selected;
+          applyWeaponModelSkin(holder, selected ? map : null);
+        });
         gunParts.forEach((part, i) => {
-          part.visible = !useRolhaModel;
+          part.visible = !useWeaponModel;
           part.material.map = map && i === 0 ? map : null;
           part.material.color.setHex(
             map

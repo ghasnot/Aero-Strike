@@ -50,11 +50,29 @@ function carregarModulo(src) {
   });
 }
 
+async function carregarCodigosPromo() {
+  const response = await fetch("data/codigos-promocionais.json");
+  if (!response.ok) {
+    throw new Error(
+      "Não foi possível carregar os códigos promocionais: HTTP " +
+        response.status,
+    );
+  }
+  const codigos = await response.json();
+  if (!codigos || typeof codigos !== "object" || Array.isArray(codigos)) {
+    throw new Error("O arquivo de códigos promocionais tem formato inválido.");
+  }
+  window.AERO_PROMO_CODES = codigos;
+}
+
 async function iniciarJogo() {
+  await carregarCodigosPromo();
   for (const arquivo of arquivosDoJogo)
   {
     await carregarModulo("js/modulos_js/" + arquivo);
   }
+  window.AERO_GAME_READY = true;
+  setGun();
 }
 
 iniciarJogo().catch((erro) => {

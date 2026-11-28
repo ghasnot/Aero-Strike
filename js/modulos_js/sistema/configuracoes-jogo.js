@@ -76,7 +76,12 @@ const BD = {
             accent: 0x111111,
             pattern: "leopardo",
             items: [
-              ["leo-rolha", "rolha", "Rolha-18"],
+              [
+                "leo-rolha",
+                "rolha",
+                "Rolha-18",
+                "img/skins/rolha-18/leopardo.png",
+              ],
               ["leo-mini", "mini", "Mini-Spray"],
               ["leo-nova", "nova", "Bolhão Nova"],
               ["leo-neg", "neg", "Mangueirão Negev"],
@@ -173,6 +178,7 @@ const BD = {
                 color: c.color,
                 accent: c.accent,
                 pattern: c.pattern,
+                texture: i[3] || null,
               })),
             ),
           [],
@@ -402,10 +408,18 @@ const BD = {
       }
       const SKIN_TEXTURES = new Map();
       function skinTexture(def) {
-        const key = def.collection + ":" + def.pattern;
+        const key = def.texture || def.collection + ":" + def.pattern;
         if (SKIN_TEXTURES.has(key)) return SKIN_TEXTURES.get(key);
         const hx = (n) => "#" + n.toString(16).padStart(6, "0"),
-          tex = cv(512, 256, (g, w, h) => {
+          tex = def.texture
+            ? new THREE.TextureLoader().load(
+                def.texture,
+                undefined,
+                undefined,
+                (error) =>
+                  console.error("Falha ao carregar textura da skin:", error),
+              )
+            : cv(512, 256, (g, w, h) => {
             g.fillStyle = hx(def.color);
             g.fillRect(0, 0, w, h);
             if (def.pattern === "leopardo") {
@@ -515,6 +529,7 @@ const BD = {
             g.fillRect(0, 0, w, h);
           });
         tex.encoding = THREE.sRGBEncoding;
+        if (def.texture) tex.flipY = false;
         tex.anisotropy = R.capabilities.getMaxAnisotropy();
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
         tex.minFilter = THREE.LinearMipmapLinearFilter;

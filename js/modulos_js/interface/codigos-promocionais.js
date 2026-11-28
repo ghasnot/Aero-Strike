@@ -1,8 +1,26 @@
 // códigos promocionais (loja)
-      const PROMO_CODES = {
-        TTT: { collection: "triple-t" },
-        CATACLYSM: { cases: 1 },
-      };
+      const PROMO_CODES = window.AERO_PROMO_CODES;
+      if (!PROMO_CODES || typeof PROMO_CODES !== "object") {
+        throw new Error("Códigos promocionais não foram carregados.");
+      }
+      Object.entries(PROMO_CODES).forEach(([code, promo]) => {
+        if (
+          !/^[A-Z0-9_-]{1,24}$/.test(code) ||
+          !promo ||
+          typeof promo !== "object" ||
+          Array.isArray(promo)
+        ) {
+          throw new Error("Configuração inválida para o código promocional " + code);
+        }
+        const grantsCases =
+            Number.isInteger(promo.cases) && promo.cases > 0,
+          grantsCollection =
+            typeof promo.collection === "string" &&
+            CASE_COLLECTIONS.some((collection) => collection.id === promo.collection);
+        if (grantsCases === grantsCollection) {
+          throw new Error("Recompensa inválida para o código promocional " + code);
+        }
+      });
       let promoMsg = "";
       function promoHTML() {
         const m = promoMsg;

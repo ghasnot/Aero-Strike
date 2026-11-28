@@ -11,31 +11,47 @@
         gun.add(m);
         gunParts.push(m);
       });
-      const rolhaModelHolder = new THREE.Group();
-      rolhaModelHolder.visible = false;
-      gun.add(rolhaModelHolder);
-      new THREE.GLTFLoader().load(
-        "models/guns/rolha-18/water_gun.glb",
-        ({ scene }) => {
-          const bounds = new THREE.Box3().setFromObject(scene),
-            size = bounds.getSize(new THREE.Vector3()),
-            center = bounds.getCenter(new THREE.Vector3()),
-            model = new THREE.Group();
-          scene.position.sub(center);
-          model.rotation.y = Math.PI / 2;
-          model.scale.setScalar(0.85 / Math.max(size.x, size.y, size.z));
-          scene.traverse((part) => {
-            if (part.isMesh) {
-              part.castShadow = true;
-              part.frustumCulled = false;
-            }
-          });
-          model.add(scene);
-          rolhaModelHolder.position.set(0.16, -0.18, -0.6);
-          rolhaModelHolder.add(model);
-          setGun();
+      const weaponModelConfigs = {
+          rolha: {
+            src: "models/guns/rolha-18/water_gun.glb",
+            position: [0.16, -0.18, -0.6],
+            rotation: [0, Math.PI / 2, 0],
+            size: 0.85,
+          },
         },
-        undefined,
-        (error) => console.error("Falha ao carregar o modelo da Rolha-18:", error),
-      );
+        weaponModelHolders = new Map(),
+        weaponModelLoader = new THREE.GLTFLoader();
+      Object.entries(weaponModelConfigs).forEach(([weapon, config]) => {
+        const holder = new THREE.Group();
+        holder.visible = false;
+        gun.add(holder);
+        weaponModelHolders.set(weapon, holder);
+        weaponModelLoader.load(
+          config.src,
+          ({ scene }) => {
+            const bounds = new THREE.Box3().setFromObject(scene),
+              size = bounds.getSize(new THREE.Vector3()),
+              center = bounds.getCenter(new THREE.Vector3()),
+              model = new THREE.Group();
+            scene.position.sub(center);
+            model.rotation.set(...config.rotation);
+            model.scale.setScalar(
+              config.size / Math.max(size.x, size.y, size.z),
+            );
+            scene.traverse((part) => {
+              if (part.isMesh) {
+                part.castShadow = true;
+                part.frustumCulled = false;
+              }
+            });
+            model.add(scene);
+            holder.position.set(...config.position);
+            holder.add(model);
+            if (window.AERO_GAME_READY) setGun();
+          },
+          undefined,
+          (error) =>
+            console.error("Falha ao carregar modelo da arma " + weapon + ":", error),
+        );
+      });
       cam.add(gun);
