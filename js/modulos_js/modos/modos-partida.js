@@ -320,6 +320,7 @@ const CATJ = {
               b.team === "T" ? 0 : 1,
               b.name,
               Math.round(BM[b.name] || 0),
+              b.w,
             ]),
         };
       }
@@ -491,6 +492,7 @@ const CATJ = {
           o.n = String(a[6]);
           o.mn = +a[7] || 0;
           o.lb.visible = !ggOn && o.tm === myTeam;
+          setThirdPersonWeapon(o.weapon, a[8]);
           const previousX = o.g.position.x,
             previousZ = o.g.position.z;
           o.g.position.x += (a[1] - o.g.position.x) * 0.4;
@@ -501,6 +503,11 @@ const CATJ = {
             0.001;
           animateFeet(
             o.feet,
+            walking,
+            t * 9 + (+a[0] || 0),
+          );
+          animateThirdPersonWeapon(
+            o.weapon,
             walking,
             t * 9 + (+a[0] || 0),
           );

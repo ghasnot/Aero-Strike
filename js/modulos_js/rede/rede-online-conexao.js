@@ -101,6 +101,7 @@ let room = null,
         vis.position.set(0, 1.86, 0.17);
         ring.rotation.x = Math.PI / 2;
         ring.position.y = 2.35;
+        const thirdPersonWeapon = createThirdPersonWeapon(c);
         const lb = new THREE.Sprite(
           new THREE.SpriteMaterial({
             map: cv(256, 64, (x) => {
@@ -128,7 +129,7 @@ let room = null,
         );
         bb.position.y = 1.2;
         bb.visible = false;
-        g.add(body, head, vis, ring, ...feet, lb, bb);
+        g.add(body, head, vis, ring, ...feet, lb, bb, thirdPersonWeapon);
         S.add(g);
         return {
           g,
@@ -136,6 +137,7 @@ let room = null,
           head,
           ring,
           feet,
+          weapon: thirdPersonWeapon,
           lb,
           bb,
           n,
@@ -270,6 +272,7 @@ let room = null,
           r.hp = +q.hp || 0;
           r.mn = +q.mn || 0;
           r.lb.visible = !ggOn && q.tm === myTeam;
+          setThirdPersonWeapon(r.weapon, q.w);
           const team = ggOn ? "GG:" + p.peer : q.tm;
           if (r.tm !== team || r.agentId !== (q.ag || "")) {
             const agent = skinDefinition(q.ag);
@@ -308,6 +311,12 @@ let room = null,
           push(r.g.position, 0.55);
           animateFeet(
             r.feet,
+            Math.hypot(r.g.position.x - previousX, r.g.position.z - previousZ) >
+              0.001,
+            t * 9 + r.ix,
+          );
+          animateThirdPersonWeapon(
+            r.weapon,
             Math.hypot(r.g.position.x - previousX, r.g.position.z - previousZ) >
               0.001,
             t * 9 + r.ix,

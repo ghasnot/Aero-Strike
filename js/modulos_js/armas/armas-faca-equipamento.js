@@ -99,7 +99,8 @@ const knifeG = new THREE.Group(),
         band.position.set(-0.09, -0.2, 0.01);
         logoBand.position.set(-0.09, 0.29, 0.01);
         batFallback.add(barrel, grip, knob, band, logoBand);
-        batG.rotation.z = -0.35;
+        batG.position.x = 0.09;
+        batG.rotation.z = -0.1;
         batG.visible = false;
         knifeG.add(knifeBladeG, batG);
       }
@@ -116,6 +117,7 @@ const knifeG = new THREE.Group(),
             model.rotation.x = -Math.PI / 2;
           else if (size.x > size.y && size.x >= size.z)
             model.rotation.z = Math.PI / 2;
+          model.rotation.x = THREE.MathUtils.degToRad(-12);
           model.scale.setScalar(0.72 / longest);
           scene.traverse((part) => {
             if (part.isMesh) {

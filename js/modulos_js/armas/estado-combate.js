@@ -183,6 +183,55 @@
           foot.position.y = 0.208 + Math.max(0, step) * 0.06;
         });
       }
+      function createThirdPersonWeapon(color) {
+        const weapon = new THREE.Group(),
+          gun = new THREE.Group(),
+          knife = new THREE.Group();
+        const barrel = new THREE.Mesh(
+            new THREE.BoxGeometry(0.11, 0.12, 0.55),
+            M(color),
+          ),
+          grip = new THREE.Mesh(
+            new THREE.BoxGeometry(0.09, 0.28, 0.1),
+            M(0x243b4a),
+          ),
+          blade = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.025, 0.012, 0.5, 12),
+            M(0xdff7ff, { metalness: 0.25, shininess: 120 }),
+          ),
+          bat = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.035, 0.055, 0.75, 12),
+            M(0xc18448),
+          );
+        barrel.position.z = 0.08;
+        grip.position.set(0, -0.16, -0.08);
+        gun.add(barrel, grip);
+        blade.position.y = -0.16;
+        blade.rotation.z = 0.08;
+        knife.add(blade);
+        bat.position.y = -0.22;
+        bat.rotation.z = -0.18;
+        knife.add(bat);
+        weapon.add(gun, knife);
+        weapon.position.set(0.38, 1.28, 0.28);
+        weapon.userData.gun = gun;
+        weapon.userData.knife = knife;
+        return weapon;
+      }
+      function setThirdPersonWeapon(weapon, weaponId) {
+        if (!weapon) return;
+        const w = WP[weaponId];
+        weapon.visible = !!w;
+        weapon.userData.gun.visible = !!w && !w.kn;
+        weapon.userData.knife.visible = !!w && !!w.kn;
+      }
+      function animateThirdPersonWeapon(weapon, walking, phase) {
+        if (!weapon) return;
+        const sway = walking ? Math.sin(phase) : 0;
+        weapon.position.y = 1.28 + sway * 0.035;
+        weapon.position.x = 0.38 + Math.cos(phase) * (walking ? 0.018 : 0);
+        weapon.rotation.z = sway * 0.035;
+      }
       function mkBot(x, z, team, site, pl) {
         const T = team === "T",
           color = T ? 0xff8a3d : 0x2a5bd7,
@@ -237,7 +286,8 @@
         );
         ring.rotation.x = Math.PI / 2;
         ring.position.y = 2.35;
-        g.add(body, head, vis, ring, ...feet);
+        const thirdPersonWeapon = createThirdPersonWeapon(color);
+        g.add(body, head, vis, ring, ...feet, thirdPersonWeapon);
         g.position.set(x, 0, z);
         S.add(g);
         const b = {
@@ -247,6 +297,7 @@
           body,
           head,
           feet,
+          weapon: thirdPersonWeapon,
           hp: 100,
           tx: x,
           tz: z,
@@ -283,6 +334,7 @@
         };
         body.userData.bot = head.userData.bot = b;
         head.userData.head = 1;
+        setThirdPersonWeapon(b.weapon, b.w);
         bots.push(b);
         ROS.push({ name: b.name, team, tm: team });
       }
@@ -1361,12 +1413,28 @@
           -0.55 + kick,
         );
         gun.rotation.x = kick * 2;
+        gun.position.x += Math.cos(bob) * (moving ? 0.018 : 0);
+        gun.rotation.z = -Math.sin(bob) * (moving ? 0.025 : 0);
         knifeG.position.set(
           0.26,
           -0.28 + Math.sin(bob) * (moving ? 0.012 : 0.003),
           -0.5,
         );
         knifeG.rotation.set(-1.25 + kick * 3, 0, -0.25 - kick * 4);
+        knifeG.position.x += Math.cos(bob) * (moving ? 0.018 : 0);
+        if (reloading) {
+          const reloadProgress =
+            1 - Math.max(0, Math.min(1, (reloadEnd - t) / 1.6));
+          const reloadEase = Math.sin(reloadProgress * Math.PI);
+          gun.position.y -= 0.18 * reloadEase;
+          gun.position.z += 0.18 * reloadEase;
+          gun.rotation.x -= 0.9 * reloadEase;
+          gun.rotation.z -=
+            Math.sin(reloadProgress * Math.PI * 2) * 0.65 * reloadEase;
+          knifeG.position.y -= 0.14 * reloadEase;
+          knifeG.position.z += 0.16 * reloadEase;
+          knifeG.rotation.x -= 0.7 * reloadEase;
+        }
         {
           ray.far = 1.3;
           ray.setFromCamera({ x: 0, y: 0 }, cam);
@@ -1559,6 +1627,8 @@
               walking,
               t * 9 + b.ph,
             );
+            animateThirdPersonWeapon(b.weapon, walking, t * 9 + b.ph);
+            setThirdPersonWeapon(b.weapon, b.w);
             playIceFootstep(b, g.position, walking, dt);
             g.position.y = Math.sin(t * 2 + b.ph) * 0.12;
             if (b.fl > 0) {
