@@ -1,12 +1,39 @@
 // arma
       const gun = new THREE.Group();
       const gunParts = [];
+      const boxGeometryWithWorldScaleUVs = (width, height, depth) => {
+        const geometry = new THREE.BoxGeometry(width, height, depth),
+          uv = geometry.attributes.uv,
+          unit = Math.min(width, height, depth),
+          faceSizes = [
+            [depth, height],
+            [depth, height],
+            [width, depth],
+            [width, depth],
+            [width, height],
+            [width, height],
+          ];
+        faceSizes.forEach(([uSize, vSize], face) => {
+          for (let vertex = face * 4; vertex < face * 4 + 4; vertex++)
+            uv.setXY(
+              vertex,
+              uv.getX(vertex) * (uSize / unit),
+              uv.getY(vertex) * (vSize / unit),
+            );
+        });
+        uv.needsUpdate = true;
+        return geometry;
+      };
       [
         [0.1, 0.11, 0.55, 0, 0, 0, 0xffffff],
         [0.05, 0.05, 0.3, 0, 0.02, -0.4, 0x1fb4f5],
         [0.09, 0.16, 0.1, 0, -0.1, 0.12, 0x7dff5a],
       ].forEach(([w, h, d, x, y, z, c]) => {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c));
+        const geometry =
+          gunParts.length === 0
+            ? boxGeometryWithWorldScaleUVs(w, h, d)
+            : new THREE.BoxGeometry(w, h, d);
+        const m = new THREE.Mesh(geometry, M(c));
         m.position.set(x, y, z);
         gun.add(m);
         gunParts.push(m);
