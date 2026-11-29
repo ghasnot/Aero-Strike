@@ -43,11 +43,20 @@ function carregarModulo(src) {
   return new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.src = src;
+    script.async = false;
     script.onload = resolve;
     script.onerror = () =>
       reject(new Error("Não foi possível carregar o módulo: " + src));
     document.head.appendChild(script);
   });
+}
+
+async function carregarModulos(modulos, atualizarProgresso) {
+  await Promise.all(
+    modulos.map((modulo) =>
+      carregarModulo("js/modulos_js/" + modulo).then(atualizarProgresso),
+    ),
+  );
 }
 
 async function carregarCodigosPromo() {
@@ -66,15 +75,43 @@ async function carregarCodigosPromo() {
 }
 
 async function iniciarJogo() {
-  await carregarCodigosPromo();
-  for (const arquivo of arquivosDoJogo)
-  {
-    await carregarModulo("js/modulos_js/" + arquivo);
+  const promoIndex = arquivosDoJogo.indexOf(
+    "interface/codigos-promocionais.js",
+  );
+  if (promoIndex < 0) {
+    throw new Error("O módulo de códigos promocionais não foi registrado.");
   }
+
+  const total = arquivosDoJogo.length;
+  let carregados = 0;
+  const atualizarProgresso = () => {
+    carregados++;
+    document.getElementById("splash-status").textContent =
+      "Carregando módulos (" + carregados + "/" + total + ")...";
+  };
+
+  document.getElementById("splash-status").textContent =
+    "Carregando dados e módulos...";
+  await Promise.all([
+    carregarCodigosPromo(),
+    carregarModulos(arquivosDoJogo.slice(0, promoIndex), atualizarProgresso),
+  ]);
+  await carregarModulos(
+    arquivosDoJogo.slice(promoIndex),
+    atualizarProgresso,
+  );
   window.AERO_GAME_READY = true;
   setGun();
 }
 
 iniciarJogo().catch((erro) => {
   console.error("Erro ao iniciar o jogo:", erro);
+  const status = document.getElementById("splash-status");
+  status.textContent = "Não foi possível iniciar o jogo: " + erro.message;
+  status.classList.add("error");
+  document.getElementById("splash-retry").hidden = false;
 });
+
+document.getElementById("splash-retry").addEventListener("click", () =>
+  location.reload(),
+);

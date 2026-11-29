@@ -3,6 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <link rel="icon" href="img/favicon.webp" />
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
@@ -13,6 +15,10 @@
   <body>
     <div id="splash" aria-label="Aero Strike">
       <img src="img/logo.webp" alt="Aero Strike" />
+      <p id="splash-status" role="status" aria-live="polite">
+        Carregando o jogo...
+      </p>
+      <button id="splash-retry" type="button" hidden>TENTAR NOVAMENTE</button>
     </div>
     <div id="c"></div>
     <div id="hud">
