@@ -255,7 +255,7 @@ const COLS = [
                   (showCarrier && isCarrier(x) && !planted
                     ? '<s class="bk">💣</s>'
                     : "") +
-                  (t === "T" && al ? "<b>" + Math.ceil(h) + "</b>" : "") +
+                  (t === myTeam && al ? "<b>" + Math.ceil(h) + "</b>" : "") +
                   "</div>"
                 );
               })

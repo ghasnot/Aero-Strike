@@ -501,7 +501,7 @@
           alive = false;
           diedLast = true;
           dieT = t + 3;
-          if (!ggOn && mode !== "online" && mode !== "train")
+          if (!ggOn && !soloDM && mode !== "online" && mode !== "train")
             dropAll(pos.x, pos.z);
           if (mode === "online" || hostNet || mode === "cnet") netKill(by, asx);
           scoped = false;
@@ -1113,8 +1113,9 @@
         if (mode === "train" && !alive && t > dieT) respawn();
         if (mode === "online" || hostNet || mode === "cnet") onlineTick();
         if (
-          soloDM &&
           mode === "online" &&
+          !ggOn &&
+          !ctfOn &&
           dmEndT > 0 &&
           state === "play" &&
           t >= dmEndT
@@ -1452,6 +1453,44 @@
           plantP += dt / 3.2;
           if (plantP >= 1) doPlant(pos.x, pos.z);
         } else plantP = 0;
+        if (
+          hostNet &&
+          mode === "classic" &&
+          ph === "live" &&
+          !planted &&
+          room
+        ) {
+          room.peers().forEach((peer) => {
+            if (peer.sameTab || planted) return;
+            const q = peer.presence,
+              r = rem[peer.peer],
+              site =
+                q.tm === "T" &&
+                q.m &&
+                q.al &&
+                !q.spec &&
+                q.use &&
+                carrier === "p:" + peer.peer
+                  ? SITES.find(
+                      (s) => Math.hypot(q.x - s.x, q.z - s.z) < 4,
+                    )
+                  : null;
+            if (
+              !site ||
+              !r ||
+              typeof q.x !== "number" ||
+              typeof q.z !== "number"
+            ) {
+              if (r) r.plantP = 0;
+              return;
+            }
+            r.plantP = (r.plantP || 0) + dt / 3.2;
+            if (r.plantP >= 1 && !planted) {
+              r.plantP = 0;
+              doPlant(site.x, site.z);
+            }
+          });
+        }
         if (ph === "live" && planted) {
           bombT -= dt;
           beep -= dt;
@@ -1653,8 +1692,33 @@
           !fires.some(
             (f) => Math.hypot(f.x - bombPos.x, f.z - bombPos.z) < 5.5,
           );
-        if (planted && (near || pnear))
-          defP += dt / ((pnear && kit) || nearKit ? 5 : 10);
+        let remoteNear = false,
+          remoteNearKit = false;
+        if (hostNet && mode === "classic" && planted && room) {
+          const clear = !fires.some(
+            (f) => Math.hypot(f.x - bombPos.x, f.z - bombPos.z) < 5.5,
+          );
+          if (clear)
+            room.peers().forEach((peer) => {
+              const q = peer.presence;
+              if (
+                !peer.sameTab &&
+                q.m &&
+                q.al &&
+                !q.spec &&
+                q.tm === "CT" &&
+                q.use &&
+                typeof q.x === "number" &&
+                typeof q.z === "number" &&
+                Math.hypot(q.x - bombPos.x, q.z - bombPos.z) < 2.6
+              ) {
+                remoteNear = true;
+                if (q.kit) remoteNearKit = true;
+              }
+            });
+        }
+        if (planted && (near || pnear || remoteNear))
+          defP += dt / ((pnear && kit) || nearKit || remoteNearKit ? 5 : 10);
         else defP = 0;
         for (const q of smokes) {
           if (q.d > 0) {
@@ -1819,11 +1883,11 @@
               ? "BANDEIRAS " + ctfScore.T + " × " + ctfScore.CT
               : ggOn
                 ? "NÍVEL " + (ggLv + 1) + "/" + GGL.length
-                : soloDM
-                  ? dmEndT > 0
-                    ? fm(Math.max(0, dmEndT - t))
-                    : "MATA-MATA"
-                  : "ONLINE"
+                : dmEndT > 0
+                  ? fm(Math.max(0, dmEndT - t))
+                  : soloDM
+                    ? "MATA-MATA"
+                    : "ONLINE"
             : planted
               ? "💣 " + Math.max(0, bombT).toFixed(1)
               : fm(Math.ceil(tt));

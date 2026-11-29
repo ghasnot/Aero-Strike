@@ -57,6 +57,7 @@ const OVB = () => {
         pauseUI = false;
         spectator = false;
         state = "menu";
+        lastGo = 0;
         hostNet = false;
         waitingSides = false;
         clearCTFFlags();
@@ -218,6 +219,7 @@ const OVB = () => {
         x.fill();
       }
       function showMenu() {
+        $("splash").style.display = "none";
         $("bgm").style.display = "none";
         if (lmode === "online" && room && !amHost) {
           const h = room.peers().find((p) => p.presence.host && !p.sameTab);

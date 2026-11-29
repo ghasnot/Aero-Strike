@@ -142,6 +142,18 @@ let pendingTeamMap = null,
             });
             return;
           }
+          if (gm === "online") {
+            showTeamPick(g, (team, map) => {
+              spectator = false;
+              setTeam(team, true);
+              soloDM = false;
+              ctfOn = false;
+              ggOn = false;
+              room.presence({ go: Date.now(), gm, mp: maps()[mi].n });
+              begin("online", map, peers);
+            });
+            return;
+          }
           if (gm === "ctf") {
             showTeamPick(g, (team, map) => {
               setTeam(team, true);
@@ -155,12 +167,13 @@ let pendingTeamMap = null,
             return;
           }
           balance();
-          if (gm === "online" || gm === "gg") {
-            ggOn = gm === "gg";
+          if (gm === "gg") {
+            ggOn = true;
             soloDM = false;
-            if (ggOn) GGL = ggFixedOrder();
+            ctfOn = false;
+            GGL = ggFixedOrder();
             const presence = { go: Date.now(), gm, mp: maps()[mi].n };
-            if (ggOn) presence.ggs = GGL.slice();
+            presence.ggs = GGL.slice();
             room.presence(presence);
             begin("online", g);
           } else {

@@ -333,6 +333,7 @@ const CATJ = {
         GN = { fumaca: 0, he: 0, flash: 0, inc: 0, barreira: 0, gelo: 0 };
         grenadesBoughtThisRound = 0;
         arm = 0;
+        kit = false;
         ph = "freeze";
         rt = 115;
         pt = 10;
@@ -545,7 +546,14 @@ const CATJ = {
           ggOn = q.gm === "gg";
           if (ggOn) ggSetFixedOrder();
           soloDM = false;
-          begin("online", g);
+          ctfOn = false;
+          if (ggOn) begin("online", g);
+          else
+            showTeamPick(g, (team, map) => {
+              spectator = false;
+              setTeam(team, true);
+              begin("online", map);
+            });
         } else if (q.gm === "ctf") {
           cgm = q.gm;
           showTeamPick(g, (team) => {

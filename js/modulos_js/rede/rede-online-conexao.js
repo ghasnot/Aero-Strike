@@ -179,7 +179,7 @@ let room = null,
         clearBarriers();
         clearIceFields();
         clearCTFFlags();
-        dmEndT = soloDM && !ggOn && !ctfOn ? t + 600 : 0;
+        dmEndT = !ggOn && !ctfOn ? t + 600 : 0;
         ctfScore = { T: 0, CT: 0 };
         ctfCarry = false;
         ST = {};
@@ -191,7 +191,7 @@ let room = null,
         carrier = null;
         bots.forEach((b) => S.remove(b.g));
         bots.length = 0;
-        if (!ctfOn) balance();
+        if (!ctfOn && !ggOn && !room) balance();
         const pistol = startPistol(),
           primary = startPrimary();
         inv = { p: primary, s: pistol };
@@ -242,6 +242,8 @@ let room = null,
               sd: stepN,
               mn: Math.round(money),
               sh: shT && t < shT ? 1 : 0,
+              use: keys[BIND.use] ? 1 : 0,
+              kit: kit ? 1 : 0,
               cf: ctfNetworkMode() && amHost ? ctfSnapshot() : null,
               m: 1,
             }),
@@ -274,19 +276,24 @@ let room = null,
           r.lb.visible = !ggOn && q.tm === myTeam;
           setThirdPersonWeapon(r.weapon, q.w);
           const team = ggOn ? "GG:" + p.peer : q.tm;
-          if (r.tm !== team || r.agentId !== (q.ag || "")) {
-            const agent = skinDefinition(q.ag);
+          const agent = skinDefinition(q.ag),
+            color = ggOn
+              ? ggColor(p.peer)
+              : agent
+                ? agent.color
+                : q.tm === "T"
+                  ? 0xff8a3d
+                  : 0x2a5bd7;
+          if (
+            r.tm !== team ||
+            r.agentId !== (q.ag || "") ||
+            r.color !== color
+          ) {
             r.tm = team;
             r.agentId = q.ag || "";
-            r.body.material.color.setHex(
-              ggOn
-                ? ggColor(p.peer)
-                : agent
-                  ? agent.color
-                  : q.tm === "T"
-                    ? 0xff8a3d
-                    : 0x2a5bd7,
-            );
+            r.color = color;
+            r.body.material.color.setHex(color);
+            r.ring.material.color.setHex(color);
           }
           if (q.sd !== undefined && r.sd !== q.sd) {
             const dd = Math.hypot(q.x - pos.x, q.z - pos.z);
@@ -417,6 +424,7 @@ let room = null,
         });
       }
       function bindRoom(host) {
+        const boundRoom = room;
         setTimeout(sendAvatar, 1500);
         if (!host && !room.p2p)
           setTimeout(() => {
@@ -565,7 +573,22 @@ let room = null,
           });
         });
         room.onPeers(() => {
-          const sig = room
+          if (room !== boundRoom) return;
+          const peers = boundRoom.peers();
+          if (
+            !amHost &&
+            boundRoom.p2p &&
+            !peers.some((p) => p.presence.host && !p.sameTab)
+          ) {
+            room = null;
+            amHost = false;
+            roomCode = "";
+            lastGo = 0;
+            pst("O host saiu da sala. Use um novo convite para entrar novamente.");
+            showMenu();
+            return;
+          }
+          const sig = boundRoom
             .peers()
             .map(
               (p) =>
@@ -582,7 +605,9 @@ let room = null,
             setTimeout(sendAvatar, 600);
             if (state === "menu" && lmode === "online") showMenu();
           }
-          const hh = room.peers().find((p) => p.presence.host && !p.sameTab);
+          const hh = boundRoom
+            .peers()
+            .find((p) => p.presence.host && !p.sameTab);
           if ($("teamPick").classList.contains("show"))
             renderTeamPickPlayers();
           if (
