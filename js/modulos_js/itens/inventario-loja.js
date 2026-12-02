@@ -96,14 +96,8 @@ const SHP = new Set([
           })[character],
         );
       }
-      function caseArtHTML(operation) {
-        return (
-          '<div class="inv-case-art"><img src="' +
-          escapeHTML(operation.artwork) +
-          '" alt="' +
-          escapeHTML(operation.name) +
-          '"></div>'
-        );
+      function caseArtHTML() {
+        return '<div class="inv-case-art"><img src="img/emblema%20opera%C3%A7%C3%A3o%20cataclysm.webp" alt="Emblema da Operação: Cataclysm"></div>';
       }
       function inventorySkinGroups() {
         return [
@@ -269,19 +263,11 @@ const SHP = new Set([
           footer
         );
       }
-      function caseOpeningHTML(operation) {
-        return (
-          '<div id="caseOpeningOverlay" class="case-opening-overlay" hidden><div class="case-opening-panel"><h3>' +
-          escapeHTML(operation.name) +
-          '</h3><div class="opening-window" id="openingWindow"><div class="opening-track" id="openingTrack"></div><i class="opening-marker"></i></div><div class="opening-result" id="openingResult"></div><button type="button" id="openingDone" data-opening-done hidden>CONTINUAR</button></div></div>'
-        );
+      function caseOpeningHTML() {
+        return '<div id="caseOpeningOverlay" class="case-opening-overlay" hidden><div class="case-opening-panel"><h3>OPERAÇÃO: CATACLYSM</h3><div class="opening-window" id="openingWindow"><div class="opening-track" id="openingTrack"></div><i class="opening-marker"></i></div><div class="opening-result" id="openingResult"></div><button type="button" id="openingDone" data-opening-done hidden>CONTINUAR</button></div></div>';
       }
       function inventoryCaseHTML() {
-        const operation = caseOperation(selectedCaseOperation),
-          collections = operation.collections.map((id) =>
-            CASE_COLLECTIONS.find((collection) => collection.id === id),
-          ),
-          rewards = collections.map(
+        const rewards = CASE_COLLECTIONS.map(
           (c) =>
             '<div class="inv-drop" style="--skin:' +
             invHex(c.color) +
@@ -300,29 +286,12 @@ const SHP = new Set([
             "</div>",
         ).join("");
         return (
-          '<label class="inv-case-choice">Caixa de operação<select data-case-operation>' +
-          CASE_OPERATIONS.map(
-            (item) =>
-              '<option value="' +
-              escapeHTML(item.id) +
-              '"' +
-              (item.id === operation.id ? " selected" : "") +
-              ">" +
-              escapeHTML(item.name) +
-              "</option>",
-          ).join("") +
-          '</select></label><div class="inv-case-row"><div class="inv-case-open"><small>' +
-          escapeHTML(operation.caseName.toUpperCase()) +
-          "</small><h3>" +
-          escapeHTML(operation.name) +
-          '</h3><span class="inv-note">Disponíveis: ' +
-          caseCount(operation.id) +
-          '</span><small class="inv-note">Skins repetidas viram moedas conforme a raridade.</small><button type="button" data-open-case="' +
-          escapeHTML(operation.id) +
-          '" ' +
-          (caseCount(operation.id) ? "" : "disabled") +
+          '<div class="inv-case-row"><div class="inv-case-open"><small>AERO STRIKE · CAIXA DE SKINS</small><h3>OPERAÇÃO: CATACLYSM</h3><span class="inv-note">Disponíveis: ' +
+          accountInv.cases +
+          '</span><small class="inv-note">Skins repetidas viram moedas conforme a raridade: 10 a 300.</small><button type="button" data-open-case ' +
+          (accountInv.cases ? "" : "disabled") +
           ">ABRIR CAIXA</button></div>" +
-          caseArtHTML(operation) +
+          caseArtHTML() +
           "</div>" +
           (inventoryNotice
             ? '<div class="inv-result">' + escapeHTML(inventoryNotice) + "</div>"
@@ -330,38 +299,26 @@ const SHP = new Set([
           '<div class="inv-drops">' +
           rewards +
           "</div>" +
-          caseOpeningHTML(operation)
+          caseOpeningHTML()
         );
       }
       function inventoryShopHTML() {
-        const operations = CASE_OPERATIONS.map(
-          (operation) =>
-            '<div class="inv-case-row"><div class="inv-case-open"><small>' +
-            escapeHTML(operation.caseName.toUpperCase()) +
-            "</small><h3>" +
-            escapeHTML(operation.name) +
-            '</h3><span class="inv-price">' +
-            operation.price +
-            ' moedas</span><button class="inv-store-buy" type="button" data-buy-case="' +
-            escapeHTML(operation.id) +
-            '" ' +
-            (accountInv.coins < operation.price || totalCaseCount() >= 999
-              ? "disabled"
-              : "") +
-            '>COMPRAR CAIXA</button><div class="inv-note">Disponíveis: ' +
-            caseCount(operation.id) +
-            "</div></div>" +
-            caseArtHTML(operation) +
-            "</div>",
-        ).join("");
         return (
           '<div class="inv-toolbar"><div><b>LOJA DE CAIXAS</b><br><small>Use moedas ganhas nas partidas para adquirir caixas.</small></div><span class="inv-price">◉ ' +
           accountInv.coins +
           " moedas</span></div>" +
           promoHTML() +
-          '<div class="inv-operation-list">' +
-          operations +
-          '</div><div class="inv-shop-note">Abates +2 · Assistências +1 · Vitória +10 · MVP +25 moedas. MVP em Cataclysm também recebe uma caixa grátis.</div>' +
+          '<div class="inv-case">' +
+          caseArtHTML() +
+          '<div class="inv-case-info"><small>CAIXA DE SKINS · 6 COLEÇÕES</small><h3>OPERAÇÃO: CATACLYSM</h3><p>Inclui Leopardo, Blueprint, Minimalist, Portrait, Red Outline e Triple T. As chances diminuem conforme a raridade aumenta: 45% Comum a 1% Especial.</p><div class="inv-price">' +
+          CASE_PRICE +
+          ' moedas</div><div class="inv-shop-note">Abates +2 · Assistências +1 · Vitória +10 · MVP +25 moedas. MVP em Cataclysm também recebe uma caixa grátis.</div><button class="inv-store-buy" type="button" data-buy-case ' +
+          (accountInv.coins < CASE_PRICE || accountInv.cases >= 999
+            ? "disabled"
+            : "") +
+          '>COMPRAR CAIXA</button><div class="inv-note">Caixas disponíveis: ' +
+          accountInv.cases +
+          "</div></div></div>" +
           (inventoryNotice
             ? '<div class="inv-result">' + escapeHTML(inventoryNotice) + "</div>"
             : "")
@@ -456,32 +413,24 @@ const SHP = new Set([
           });
         renderInventory();
       }
-      function buyOperationCase(operationId) {
-        const operation = caseOperation(operationId);
-        if (!operation) {
-          inventoryNotice = "Caixa de operação inválida.";
-          renderShop();
-          return;
-        }
-        if (accountInv.coins < operation.price) {
+      function buyCataclysmCase() {
+        if (accountInv.coins < CASE_PRICE) {
           inventoryNotice =
-            "Moedas insuficientes. A caixa custa " +
-            operation.price +
-            " moedas.";
+            "Moedas insuficientes. A caixa custa " + CASE_PRICE + " moedas.";
           renderShop();
           return;
         }
-        if (totalCaseCount() >= 999) {
+        if (accountInv.cases >= 999) {
           inventoryNotice = "Limite de caixas atingido.";
           renderShop();
           return;
         }
-        accountInv.coins -= operation.price;
-        accountInv.caseCounts[operation.id]++;
-        inventoryNotice = operation.caseName + " comprada.";
+        accountInv.coins -= CASE_PRICE;
+        accountInv.cases++;
+        inventoryNotice = "Caixa Operação: Cataclysm comprada.";
         if (!saveInventory()) {
-          accountInv.coins += operation.price;
-          accountInv.caseCounts[operation.id]--;
+          accountInv.coins += CASE_PRICE;
+          accountInv.cases--;
           renderShop();
           return;
         }
@@ -506,27 +455,17 @@ const SHP = new Set([
           "</b></div>"
         );
       }
-      function openSkinCase(operationId) {
+      function openSkinCase() {
         if (caseOpening) return;
-        const operation = caseOperation(operationId);
-        if (!operation) {
-          inventoryNotice = "Caixa de operação inválida.";
+        if (accountInv.cases < 1) {
+          inventoryNotice = "Você não tem caixas disponíveis.";
           renderInventory();
           return;
         }
-        if (caseCount(operation.id) < 1) {
-          inventoryNotice = "Você não tem caixas desta operação.";
-          renderInventory();
-          return;
-        }
-        const collections = operation.collections.map((id) =>
-            CASE_COLLECTIONS.find((collection) => collection.id === id),
-          ),
-          all = collections.flatMap((c) => c.items.map((i) => i[0])),
-          totalWeight = collections.reduce((sum, c) => sum + c.weight, 0);
-        let roll = Math.random() * totalWeight,
-          collection = collections[collections.length - 1];
-        for (const candidate of collections) {
+        const all = CASE_COLLECTIONS.flatMap((c) => c.items.map((i) => i[0]));
+        let roll = Math.random() * 100,
+          collection = CASE_COLLECTIONS[CASE_COLLECTIONS.length - 1];
+        for (const candidate of CASE_COLLECTIONS) {
           roll -= candidate.weight;
           if (roll < 0) {
             collection = candidate;
@@ -577,8 +516,8 @@ const SHP = new Set([
           finished = true;
           clearTimeout(timer);
           caseOpening = false;
-          if (caseCount(operation.id) < 1) {
-            inventoryNotice = "Você não tem caixas desta operação.";
+          if (accountInv.cases < 1) {
+            inventoryNotice = "Você não tem caixas disponíveis.";
             $("openingResult").textContent = inventoryNotice;
           } else {
             const isDuplicate = accountInv.skins.some(
@@ -590,7 +529,7 @@ const SHP = new Set([
               $("openingResult").textContent = inventoryNotice;
             } else {
               const beforeCoins = accountInv.coins;
-              accountInv.caseCounts[operation.id]--;
+              accountInv.cases--;
               if (isDuplicate) {
                 const coins = DUPLICATE_SKIN_COINS[def.rarity] || 0;
                 accountInv.coins = Math.min(
@@ -622,7 +561,7 @@ const SHP = new Set([
                   ")";
               }
               if (!saveInventory()) {
-                accountInv.caseCounts[operation.id]++;
+                accountInv.cases++;
                 accountInv.coins = beforeCoins;
                 if (!isDuplicate) accountInv.skins.pop();
                 inventoryNotice = "Falha ao salvar a recompensa no inventário.";

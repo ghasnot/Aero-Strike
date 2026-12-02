@@ -499,17 +499,6 @@
   align-items: center;
   min-height: 300px;
 }
-.inv-operation-list {
-  display: grid;
-  gap: 12px;
-}
-.inv-case-choice {
-  display: grid;
-  gap: 6px;
-  max-width: 360px;
-  margin: 4px 0 12px;
-  font-size: 12px;
-}
 .inv-case-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(170px, 260px);

@@ -71,26 +71,23 @@
           return;
         }
         if (promo.cases) {
-          if (totalCaseCount() + promo.cases > 999) {
+          if (accountInv.cases + promo.cases > 999) {
             promoMsg = "Limite de caixas atingido.";
             renderPromoResult();
             return;
           }
-          const operationId = DEFAULT_CASE_OPERATION.id,
-            previousCases = caseCount(operationId),
+          const previousCases = accountInv.cases,
             previousCodes = accountInv.redeemedCodes.length;
-          accountInv.caseCounts[operationId] += promo.cases;
+          accountInv.cases += promo.cases;
           accountInv.redeemedCodes.push(hash);
           if (!saveInventory()) {
-            accountInv.caseCounts[operationId] = previousCases;
+            accountInv.cases = previousCases;
             accountInv.redeemedCodes.length = previousCodes;
           } else {
             promoMsg =
               "Código resgatado! Você ganhou " +
               promo.cases +
-              (promo.cases > 1 ? " caixas da " : " caixa da ") +
-              DEFAULT_CASE_OPERATION.name +
-              ".";
+              (promo.cases > 1 ? " caixas Operação: Cataclysm." : " caixa Operação: Cataclysm.");
           }
           renderPromoResult();
           return;

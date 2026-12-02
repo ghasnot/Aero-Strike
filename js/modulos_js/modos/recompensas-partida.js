@@ -40,19 +40,15 @@ function matchMVP() {
             (won ? COIN_REWARDS.win : 0) +
             (isMvp ? COIN_REWARDS.mvp : 0),
           map = (maps().find((m) => m.g === curG) || {}).n || "",
-          freeCase =
-            isMvp &&
-            map === "Cataclysm" &&
-            totalCaseCount() < 999;
+          freeCase = isMvp && map === "Cataclysm" && accountInv.cases < 999;
         if (!coins && !freeCase) return "";
         const beforeCoins = accountInv.coins,
-          operationId = DEFAULT_CASE_OPERATION.id,
-          beforeCases = caseCount(operationId);
+          beforeCases = accountInv.cases;
         accountInv.coins = Math.min(999999999, accountInv.coins + coins);
-        if (freeCase) accountInv.caseCounts[operationId]++;
+        if (freeCase) accountInv.cases++;
         if (!saveInventory()) {
           accountInv.coins = beforeCoins;
-          accountInv.caseCounts[operationId] = beforeCases;
+          accountInv.cases = beforeCases;
           return "Falha ao salvar as recompensas no inventário.";
         }
         inventoryNotice =
@@ -65,7 +61,7 @@ function matchMVP() {
           coins +
           " moedas" +
           (freeCase
-            ? " e uma caixa grátis da " + DEFAULT_CASE_OPERATION.name + "."
+            ? " e uma caixa grátis da Operação: Cataclysm."
             : "") +
           (isMvp ? " · MVP" : "")
         );
@@ -87,7 +83,7 @@ function matchMVP() {
         } else if (buyItem) buyBananaKatana();
         else if (equipItem) equipBananaKatana();
         else if (unequipItem) unequipBananaKatana();
-        else if (buy) buyOperationCase(buy.dataset.buyCase);
+        else if (buy) buyCataclysmCase();
       });
       $("inventoryScreen").addEventListener("click", (e) => {
         const tab = e.target.closest("[data-inv-tab]"),
@@ -160,20 +156,13 @@ function matchMVP() {
             }
             renderInventory();
           }
-        } else if (open) openSkinCase(open.dataset.openCase);
+        } else if (open) openSkinCase();
         else if (buyItem) buyBananaKatana();
         else if (equipItem) equipBananaKatana();
         else if (unequipItem) unequipBananaKatana();
-        else if (buy) buyOperationCase(buy.dataset.buyCase);
+        else if (buy) buyCataclysmCase();
         else if (done) {
           $("caseOpeningOverlay").hidden = true;
           renderInventory();
         }
-      });
-      $("inventoryScreen").addEventListener("change", (e) => {
-        const select = e.target.closest("[data-case-operation]");
-        if (!select) return;
-        selectedCaseOperation = select.value;
-        inventoryNotice = "";
-        renderInventory();
       });

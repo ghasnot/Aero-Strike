@@ -162,18 +162,8 @@ const OVB = () => {
             ],
           }).map((a, i) => ({ n: a[0], t: "", g: a[1] })),
         ),
-        CONTENT_MAPS = { value: null },
-        maps = () => {
-          if (!CONTENT_MAPS.value)
-            CONTENT_MAPS.value = MAP_DEFINITIONS.map((map) => {
-              const grid = map.grid.slice();
-              grid.meta = map.meta;
-              return { n: map.name, t: "CUSTOM", g: grid };
-            });
-          return MP.concat(CONTENT_MAPS.value).concat(
-            CUS ? [{ n: "Meu mapa", t: "CUSTOM", g: CUS }] : [],
-          );
-        };
+        maps = () =>
+          CUS ? MP.concat([{ n: "Meu mapa", t: "CUSTOM", g: CUS }]) : MP;
       const LD = {
         train:
           "Campo de tiro exclusivo com um dummy que reaparece para conferir o dano. Aperte [B] para testar qualquer arma e equipamento.",

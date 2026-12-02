@@ -3,12 +3,7 @@ const knifeG = new THREE.Group(),
   batG = new THREE.Group(),
   batFallback = new THREE.Group(),
   batModelHolder = new THREE.Group(),
-  baseballBatModelConfig = window.AERO_COSMETIC_CONTENT.knifeModels.find(
-    (model) => model.id === "baseball-bat",
-  ),
   kb = new THREE.Shape();
-if (!baseballBatModelConfig)
-  throw new Error("Configuração do modelo do taco não encontrada.");
 batG.add(batFallback, batModelHolder);
 kb.moveTo(0, 0);
 kb.bezierCurveTo(0, 0.14, -0.1, 0.21, -0.2, 0.1);
@@ -109,7 +104,7 @@ kb.lineTo(0, 0);
   knifeG.add(knifeBladeG, batG);
 }
 new THREE.GLTFLoader().load(
-  baseballBatModelConfig.source,
+  "models/guns/knifes/baseball_bat.glb",
   ({ scene }) => {
     const bounds = new THREE.Box3().setFromObject(scene),
       size = bounds.getSize(new THREE.Vector3()),
@@ -117,8 +112,8 @@ new THREE.GLTFLoader().load(
       longest = Math.max(size.x, size.y, size.z),
       model = new THREE.Group();
     scene.position.sub(center);
-    model.rotation.set(...baseballBatModelConfig.rotation);
-    model.scale.setScalar(baseballBatModelConfig.size / longest);
+    model.rotation.x = THREE.MathUtils.degToRad(-12);
+    model.scale.setScalar(0.72 / longest);
     scene.traverse((part) => {
       if (part.isMesh) {
         part.castShadow = true;
@@ -126,7 +121,7 @@ new THREE.GLTFLoader().load(
       }
     });
     model.add(scene);
-    model.position.set(...baseballBatModelConfig.position);
+    model.position.set(-0.09, 0.02, 0.01);
     batModelHolder.add(model);
     batFallback.visible = false;
     batModelHolder.visible = true;
@@ -367,17 +362,12 @@ function ping() {
   playSfx("bullet-impact", 0.08, false, h.point);
 }
 const bananaG = new THREE.Group(),
-  bananaModelHolder = new THREE.Group(),
-  bananaKatanaModelConfig = window.AERO_COSMETIC_CONTENT.knifeModels.find(
-    (model) => model.id === "banana-katana",
-  );
-if (!bananaKatanaModelConfig)
-  throw new Error("Configuração do modelo da Banana Katana não encontrada.");
+  bananaModelHolder = new THREE.Group();
 bananaG.add(bananaModelHolder);
 knifeG.add(bananaG);
 bananaG.visible = false;
 new THREE.GLTFLoader().load(
-  bananaKatanaModelConfig.source,
+  "models/guns/knifes/banana_katana.glb",
   ({ scene }) => {
     const bounds = new THREE.Box3().setFromObject(scene),
       size = bounds.getSize(new THREE.Vector3()),
@@ -385,8 +375,8 @@ new THREE.GLTFLoader().load(
       longest = Math.max(size.x, size.y, size.z),
       model = new THREE.Group();
     scene.position.sub(center);
-    model.rotation.set(...bananaKatanaModelConfig.rotation);
-    model.scale.setScalar(bananaKatanaModelConfig.size / longest);
+    model.rotation.set(-0.12, Math.PI / 2, -0.18);
+    model.scale.setScalar(0.72 / longest);
     scene.traverse((part) => {
       if (part.isMesh) {
         part.castShadow = true;
@@ -394,7 +384,7 @@ new THREE.GLTFLoader().load(
       }
     });
     model.add(scene);
-    model.position.set(...bananaKatanaModelConfig.position);
+    model.position.set(-0.09, 0.02, 0.01);
     bananaModelHolder.add(model);
   },
   undefined,
