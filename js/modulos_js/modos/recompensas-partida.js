@@ -81,6 +81,9 @@ function matchMVP() {
           unequip = e.target.closest("[data-unequip-skin]"),
           open = e.target.closest("[data-open-case]"),
           buy = e.target.closest("[data-buy-case]"),
+          buyItem = e.target.closest("[data-buy-item]"),
+          equipItem = e.target.closest("[data-equip-item]"),
+          unequipItem = e.target.closest("[data-unequip-item]"),
           done = e.target.closest("[data-opening-done]");
         if (tab) {
           inventoryTab = tab.dataset.invTab;
@@ -132,6 +135,9 @@ function matchMVP() {
             renderInventory();
           }
         } else if (open) openSkinCase();
+        else if (buyItem) buyBananaKatana();
+        else if (equipItem) equipBananaKatana();
+        else if (unequipItem) unequipBananaKatana();
         else if (buy) buyCataclysmCase();
         else if (done) {
           $("caseOpeningOverlay").hidden = true;

@@ -334,17 +334,30 @@ const BD = {
             )
               equipped[weapon] = uid;
           }
+        const purchasedItems = Array.isArray(data.items)
+            ? [...new Set(data.items.filter((id) => id === "banana-katana"))]
+            : [],
+          equippedItems = {};
+        if (data.equippedItems && typeof data.equippedItems === "object") {
+          for (const [slot, id] of Object.entries(data.equippedItems)) {
+            if (slot === "faca" && id === "banana-katana" && purchasedItems.includes(id))
+              equippedItems[slot] = id;
+          }
+        }
         return {
           loadouts,
           skins,
           equipped,
+          items: purchasedItems,
+          equippedItems,
           redeemedCodes: Array.isArray(data.redeemedCodes)
             ? [
                 ...new Set(
                   data.redeemedCodes.filter(
                     (code) =>
                       typeof code === "string" &&
-                      /^[A-Z0-9_-]{1,24}$/.test(code),
+                      (/^[A-Z0-9_-]{1,24}$/.test(code) ||
+                        /^[a-f0-9]{64}$/.test(code)),
                   ),
                 ),
               ].slice(0, 100)
@@ -372,7 +385,7 @@ const BD = {
         }
       }
       let accountInv = readInventory(),
-        inventoryTab = "loadout",
+        inventoryTab = "case",
         inventoryTeam = "CT",
         inventorySkinSelection = "",
         inventoryNotice = "",
@@ -428,12 +441,15 @@ const BD = {
       }
       const SKIN_TEXTURES = new Map();
       function skinTexture(def) {
-        const key = def.texture || def.collection + ":" + def.pattern;
+        const sharedCollectionTexture =
+            def.collection === "leopardo" ? "img/skins/leopardo.webp" : null,
+          texturePath = sharedCollectionTexture || def.texture,
+          key = texturePath || def.collection + ":" + def.pattern;
         if (SKIN_TEXTURES.has(key)) return SKIN_TEXTURES.get(key);
         const hx = (n) => "#" + n.toString(16).padStart(6, "0"),
-          tex = def.texture
+          tex = texturePath
             ? new THREE.TextureLoader().load(
-                def.texture,
+                texturePath,
                 undefined,
                 undefined,
                 (error) =>

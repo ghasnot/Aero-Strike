@@ -149,7 +149,7 @@ const knifeG = new THREE.Group(),
           R = Math.min(50, dist),
           v = Math.sqrt((22 * R) / 0.985) * (1 + (Math.random() - 0.5) * 0.08),
           th = 0.7,
-          mm = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), M(NC[id]));
+          mm = makeGrenadeMesh(id);
         S.add(mm);
         nades.push({
           m: mm,
@@ -375,3 +375,33 @@ const knifeG = new THREE.Group(),
         fx.push({ o: m, l: 3, m: 3 });
         playSfx("bullet-impact", 0.08, false, h.point);
       }
+      const bananaG = new THREE.Group(),
+        bananaModelHolder = new THREE.Group();
+      bananaG.add(bananaModelHolder);
+      knifeG.add(bananaG);
+      bananaG.visible = false;
+      new THREE.GLTFLoader().load(
+        "models/guns/knifes/banana_katana.glb",
+        ({ scene }) => {
+          const bounds = new THREE.Box3().setFromObject(scene),
+            size = bounds.getSize(new THREE.Vector3()),
+            center = bounds.getCenter(new THREE.Vector3()),
+            longest = Math.max(size.x, size.y, size.z),
+            model = new THREE.Group();
+          scene.position.sub(center);
+          model.rotation.set(-0.12, Math.PI / 2, -0.18);
+          model.scale.setScalar(0.72 / longest);
+          scene.traverse((part) => {
+            if (part.isMesh) {
+              part.castShadow = true;
+              part.frustumCulled = false;
+            }
+          });
+          model.add(scene);
+          model.position.set(-0.09, 0.02, 0.01);
+          bananaModelHolder.add(model);
+        },
+        undefined,
+        (error) =>
+          console.error("Falha ao carregar o modelo da Banana Katana:", error),
+      );

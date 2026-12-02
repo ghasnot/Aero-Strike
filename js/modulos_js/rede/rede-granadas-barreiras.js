@@ -7,7 +7,7 @@ const grHandler = (m) => {
           pr = (room.peers().find((p) => p.peer === m.peer) || { presence: {} })
             .presence,
           nm = d.bn ? String(d.bn).slice(0, 14) : esc(pr.n) || "?",
-          mm = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), M(NC[id]));
+          mm = makeGrenadeMesh(id);
         S.add(mm);
         nades.push({
           m: mm,

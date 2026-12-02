@@ -1,12 +1,15 @@
 {
-  "TTT": {
+  "5c0ceb9dbf52da65a285496653a2e5325f5f0981daf00d7c413afbe7118e7bab": {
     "collection": "triple-t"
   },
-  "CATACLYSM": {
+  "c83c570432629eb5fa949f8ebe7fa9d587c98b9575c825a5b2856e323c7659bb": {
     "cases": 1
   },
-  "ROAR": {
+  "6de69c76e1eda57c4387ca60495df0f4ab34062dc7f54431db1fb40c557218b9": {
     "collection": "leopardo"
+  },
+  "0c30046d657970a1e3f87e5ab9192541c819783a498d5abedfb657ea2f930182": {
+    "coins": 10000
   }
 }
 

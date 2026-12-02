@@ -43,6 +43,12 @@ const weaponModelConfigs = {
       rotation: [0, Math.PI / 0.65, 0],
       size: 1.1,
     },
+    rev: {
+      src: "models/guns/revolver de espoleta/revolver.glb",
+      position: [0.16, -0.18, -0.48],
+      rotation: [0, Math.PI / 2, 0],
+      size: 0.85,
+    },
   },
   weaponModelHolders = new Map(),
   weaponModelLoader = new THREE.GLTFLoader();
@@ -79,3 +85,63 @@ Object.entries(weaponModelConfigs).forEach(([weapon, config]) => {
   );
 });
 cam.add(gun);
+const grenadeModelTextures = {
+    fumaca: "img/skins/grenades/smoke.jpg",
+    he: "img/skins/grenades/explosive.jpg",
+    flash: "img/skins/grenades/flash.jpg",
+    inc: "img/skins/grenades/fire.jpg",
+    barreira: "img/skins/grenades/wall.jpg",
+    gelo: "img/skins/grenades/ice.jpg",
+  },
+  grenadeModelCache = new Map(),
+  grenadeTextureCache = new Map();
+function grenadeTexture(id) {
+  if (grenadeTextureCache.has(id)) return grenadeTextureCache.get(id);
+  const texture = new THREE.TextureLoader().load(grenadeModelTextures[id]);
+  texture.encoding = THREE.sRGBEncoding;
+  texture.flipY = false;
+  grenadeTextureCache.set(id, texture);
+  return texture;
+}
+function makeGrenadeMesh(id) {
+  const fallback = new THREE.Mesh(
+    new THREE.SphereGeometry(0.14, 10, 8),
+    M(NC[id], { map: grenadeTexture(id) }),
+  );
+  if (!grenadeModelCache.has(id)) {
+    grenadeModelCache.set(id, null);
+    new THREE.GLTFLoader().load(
+      "models/grenade/grenade.glb",
+      ({ scene }) => {
+        const model = scene.clone(true);
+        model.traverse((part) => {
+          if (!part.isMesh) return;
+          part.castShadow = true;
+          part.frustumCulled = false;
+          if (Array.isArray(part.material)) {
+            part.material = part.material.map((material) => {
+              const copy = material.clone();
+              copy.map = grenadeTexture(id);
+              copy.needsUpdate = true;
+              return copy;
+            });
+          } else {
+            const copy = part.material.clone();
+            copy.map = grenadeTexture(id);
+            copy.needsUpdate = true;
+            part.material = copy;
+          }
+        });
+        grenadeModelCache.set(id, model);
+      },
+      undefined,
+      (error) => console.error("Falha ao carregar modelo da granada:", error),
+    );
+  }
+  const template = grenadeModelCache.get(id);
+  if (!template) return fallback;
+  const model = template.clone(true);
+  model.scale.setScalar(0.12);
+  model.rotation.set(0, 0, 0);
+  return model;
+}

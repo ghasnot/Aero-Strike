@@ -33,7 +33,7 @@ const TM = [
           return;
         GN[id]--;
         const L = launch(mode),
-          mm = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), M(NC[id])),
+          mm = makeGrenadeMesh(id),
           by = { name: myName || "Você", peer: myPeerId(), w: id },
           wallId =
             "b" +

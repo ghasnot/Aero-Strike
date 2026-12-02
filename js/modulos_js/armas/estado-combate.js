@@ -445,9 +445,11 @@
         });
         if (typeof knifeBladeG !== "undefined") {
           const bat = equippedSkin("faca"),
-            baseball = !!(bat && bat.skin === "tt-bat");
-          knifeBladeG.visible = !baseball;
-          batG.visible = baseball;
+            baseball = !!(bat && bat.skin === "tt-bat"),
+            banana = accountInv.equippedItems.faca === "banana-katana";
+          knifeBladeG.visible = !baseball && !banana;
+          batG.visible = baseball && !banana;
+          bananaG.visible = banana;
         }
         gun.scale.set(
           1,
@@ -1681,7 +1683,7 @@
               const bw2 = WP[b.w] || WP.ak;
               b.cd = Math.max(0.28, bw2.r * 1.6) + Math.random() * 0.35;
               botShoot(b);
-            }
+                       }
           }
         const pnear =
           planted &&

@@ -265,7 +265,7 @@ const SHP = new Set([
           (inventoryNotice
             ? '<div class="inv-result">' + inventoryNotice + "</div>"
             : "") +
-          '<div class="inv-drops">' +
+          '<div class="inv-drops>' +
           rewards +
           "</div>" +
           caseOpeningHTML()
@@ -298,13 +298,11 @@ const SHP = new Set([
             b.classList.toggle("active", b.dataset.invTab === inventoryTab),
           );
         $("invContent").innerHTML =
-          inventoryTab === "loadout"
-            ? inventoryLoadoutHTML()
-            : inventoryTab === "skins"
-              ? inventorySkinsHTML()
-              : inventoryTab === "shop"
-                ? inventoryShopHTML()
-                : inventoryCaseHTML();
+          inventoryTab === "items"
+            ? inventoryItemsHTML()
+            : inventoryTab === "shop"
+              ? inventoryShopHTML()
+              : inventoryCaseHTML();
       }
       function openInventory() {
         if (state !== "menu") return;
@@ -538,4 +536,65 @@ const SHP = new Set([
             timer = setTimeout(finish, 7000);
           }),
         );
+      }
+      function inventoryItemsHTML() {
+        const owned = accountInv.items.includes("banana-katana"),
+          equipped = accountInv.equippedItems.faca === "banana-katana";
+        return (
+          '<div class="inv-toolbar"><div><b>ITEMS DA CONTA</b><br><small>Compre items especiais e equipe-os no seu inventário.</small></div><span class="inv-price">◉ ' +
+          accountInv.coins +
+          " moedas</span></div>" +
+          '<section class="inv-skin-catalog"><section class="inv-skin-group"><h3>ARMAS ESPECIAIS</h3><div class="inv-skin-targets"><article class="inv-skin"><div class="inv-swatch banana-katana"></div><b>Banana Katana</b><br><small>Item corpo a corpo · especial</small>' +
+          (owned
+            ? '<button type="button" ' +
+              (equipped
+                ? 'data-unequip-item="banana-katana"'
+                : 'data-equip-item="banana-katana"') +
+              ">" +
+              (equipped ? "DESEQUIPAR" : "EQUIPAR") +
+              "</button>"
+            : '<button type="button" data-buy-item="banana-katana" ' +
+              (accountInv.coins < 500 ? "disabled" : "") +
+              '>500 MOEDAS</button>') +
+          "</article></div></section></section>" +
+          (inventoryNotice
+            ? '<div class="inv-result">' + inventoryNotice + "</div>"
+            : "")
+        );
+      }
+      function buyBananaKatana() {
+        if (accountInv.items.includes("banana-katana")) return;
+        if (accountInv.coins < 500) {
+          inventoryNotice = "Moedas insuficientes. A Banana Katana custa 500 moedas.";
+          renderInventory();
+          return;
+        }
+        accountInv.coins -= 500;
+        accountInv.items.push("banana-katana");
+        inventoryNotice = "Banana Katana comprada.";
+        if (!saveInventory()) {
+          accountInv.coins += 500;
+          accountInv.items.pop();
+          inventoryNotice = "Falha ao salvar a compra.";
+        }
+        renderInventory();
+      }
+      function equipBananaKatana() {
+        if (!accountInv.items.includes("banana-katana")) return;
+        const previous = accountInv.equippedItems.faca;
+        accountInv.equippedItems.faca = "banana-katana";
+        inventoryNotice = "Banana Katana equipada.";
+        if (!saveInventory()) {
+          if (previous) accountInv.equippedItems.faca = previous;
+          else delete accountInv.equippedItems.faca;
+        }
+        renderInventory();
+      }
+      function unequipBananaKatana() {
+        const previous = accountInv.equippedItems.faca;
+        delete accountInv.equippedItems.faca;
+        inventoryNotice = "Banana Katana desequipada.";
+        if (!saveInventory() && previous)
+          accountInv.equippedItems.faca = previous;
+        renderInventory();
       }
