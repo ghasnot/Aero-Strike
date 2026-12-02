@@ -56,135 +56,17 @@ const BD = {
         myTeam = "T";
       const INV_KEY = "aeroInventoryV1",
         INV_GROUPS = ["pistols", "mid", "rifles", "knife", "equipment"],
-        CASE_PRICE = 300,
         COIN_REWARDS = { kill: 2, assist: 1, win: 10, mvp: 25 },
-        DUPLICATE_SKIN_COINS = {
-          Comum: 10,
-          Incomum: 20,
-          Rara: 40,
-          Épica: 80,
-          Lendária: 150,
-          Especial: 300,
-        },
-        CASE_COLLECTIONS = [
-          {
-            id: "leopardo",
-            name: "Leopardo",
-            rarity: "Comum",
-            weight: 45,
-            color: 0xe87920,
-            accent: 0x111111,
-            pattern: "leopardo",
-            items: [
-              [
-                "leo-rolha",
-                "rolha",
-                "Rolha-18",
-                "img/skins/rolha-18/leopardo.webp",
-              ],
-              [
-                "leo-mini",
-                "mini",
-                "Mini-Spray",
-                "img/skins/mini spray/leopardo.webp",
-              ],
-              [
-                "leo-nova",
-                "nova",
-                "Bolhão Nova",
-                "img/skins/bolhão nova/leopardo.webp",
-              ],
-              [
-                "leo-neg",
-                "neg",
-                "Mangueirão Negev",
-                "img/skins/mangueirão negev/leopardo.webp",
-              ],
-              [
-                "leo-ak",
-                "ak",
-                "Fuzil de Borracha",
-                "img/skins/fuzil de borracha/leopardo.webp",
-              ],
-            ],
-          },
-          {
-            id: "blueprint",
-            name: "Blueprint",
-            rarity: "Incomum",
-            weight: 25,
-            color: 0x102e66,
-            accent: 0xe9f3ff,
-            pattern: "blueprint",
-            items: [
-              ["bp-canudo", "canudo", "Canudo-S"],
-              ["bp-mp7", "mp7", "Bolinha MP7"],
-              ["bp-confete", "confete", "Metralhadora de Confete"],
-              ["bp-cano", "cano", "Cano Serrado"],
-              ["bp-m4s", "m4s", "M4 Silenciosa"],
-            ],
-          },
-          {
-            id: "minimalist",
-            name: "Minimalist",
-            rarity: "Rara",
-            weight: 15,
-            color: 0x777777,
-            accent: 0xd5d5d5,
-            pattern: "minimalist",
-            items: [
-              ["min-cola", "cola", "Pistola de Cola Quente"],
-              ["min-rev", "rev", "Revólver de Espoleta"],
-              ["min-ump", "ump", "UMP de Brinquedo"],
-              ["min-m4", "m4", "Fuzil de Espuma"],
-              ["min-luneta", "luneta", "Fuzil Luneta"],
-            ],
-          },
-          {
-            id: "portrait",
-            name: "Portrait",
-            rarity: "Épica",
-            weight: 9,
-            color: 0x58bff2,
-            accent: 0xffe26b,
-            pattern: "portrait",
-            items: [
-              ["por-mola", "mola", "Pistola de Mola"],
-              ["por-mang", "mang", "Mangueirão"],
-              ["por-xm", "xm", "Bolhão Auto"],
-              ["por-pipoca", "pipoca", "Fuzil de Pipoca"],
-              ["por-ssg", "ssg", "Zarabatana Leve"],
-            ],
-          },
-          {
-            id: "red-outline",
-            name: "Red Outline",
-            rarity: "Lendária",
-            weight: 5,
-            color: 0x101010,
-            accent: 0xed2233,
-            pattern: "red-outline",
-            items: [
-              ["red-deagle", "deagle", "Deagle de Plástico"],
-              ["red-awp", "awp", "Super Zarabatana"],
-              ["red-teco", "teco", "Teco-Teco de Bolha"],
-            ],
-          },
-          {
-            id: "triple-t",
-            name: "Triple T",
-            rarity: "Especial",
-            weight: 1,
-            color: 0x754421,
-            accent: 0x302018,
-            pattern: "triple-t",
-            items: [
-              ["tt-ct", "agentCT", "Camisa Marrom — CT"],
-              ["tt-tr", "agentT", "Camisa Marrom — TR"],
-              ["tt-bat", "faca", "Taco de Beisebol"],
-            ],
-          },
-        ],
+        DUPLICATE_SKIN_COINS = Object.fromEntries(
+          window.AERO_COSMETIC_CONTENT.rarities.map((rarity) => [
+            rarity.name,
+            rarity.duplicateCoins,
+          ]),
+        ),
+        CASE_COLLECTIONS = window.AERO_COSMETIC_CONTENT.collections,
+        CASE_OPERATIONS = window.AERO_COSMETIC_CONTENT.operations,
+        DEFAULT_CASE_OPERATION = CASE_OPERATIONS[0],
+        MAP_DEFINITIONS = window.AERO_COSMETIC_CONTENT.maps,
         SKIN_DEFS = CASE_COLLECTIONS.reduce(
           (all, c) =>
             all.concat(
@@ -248,6 +130,17 @@ const BD = {
             pattern: "blueprint",
           },
         ]);
+      for (const skin of SKIN_DEFS) {
+        if (
+          !WP[skin.weapon] &&
+          skin.weapon !== "agentCT" &&
+          skin.weapon !== "agentT"
+        ) {
+          throw new Error(
+            "Alvo inválido para a skin " + skin.id + ": " + skin.weapon,
+          );
+        }
+      }
       function loadoutGroup(id) {
         const w = WP[id];
         return !w
@@ -291,7 +184,27 @@ const BD = {
       function normalizeInventory(raw) {
         const defaults = defaultLoadouts(),
           data = raw && typeof raw === "object" ? raw : {},
-          loadouts = {};
+          loadouts = {},
+          caseCounts = Object.fromEntries(
+            CASE_OPERATIONS.map((operation) => [
+              operation.id,
+              data.caseCounts &&
+              Number.isFinite(+data.caseCounts[operation.id])
+                ? Math.max(
+                    0,
+                    Math.min(999, Math.floor(+data.caseCounts[operation.id])),
+                  )
+                : 0,
+            ]),
+          );
+        if (!data.caseCounts || typeof data.caseCounts !== "object") {
+          caseCounts[DEFAULT_CASE_OPERATION.id] =
+            data.cases === undefined
+              ? 1
+              : Number.isFinite(+data.cases)
+                ? Math.max(0, Math.min(999, Math.floor(+data.cases)))
+                : 1;
+        }
         for (const team of ["CT", "T"]) {
           const src = (data.loadouts && data.loadouts[team]) || {};
           loadouts[team] = {};
@@ -362,12 +275,7 @@ const BD = {
                 ),
               ].slice(0, 100)
             : [],
-          cases:
-            data.cases === undefined
-              ? 1
-              : Number.isFinite(+data.cases)
-                ? Math.max(0, Math.min(999, Math.floor(+data.cases)))
-                : 1,
+          caseCounts,
           coins: Number.isFinite(+data.coins)
             ? Math.max(0, Math.floor(+data.coins))
             : 0,
@@ -386,11 +294,25 @@ const BD = {
       }
       let accountInv = readInventory(),
         inventoryTab = "case",
+        shopTab = "case",
+        selectedCaseOperation = DEFAULT_CASE_OPERATION.id,
         inventoryTeam = "CT",
         inventorySkinSelection = "",
         inventoryNotice = "",
         matchRewarded = false,
         caseOpening = false;
+      function caseCount(operationId = selectedCaseOperation) {
+        return accountInv.caseCounts[operationId] || 0;
+      }
+      function totalCaseCount() {
+        return Object.values(accountInv.caseCounts).reduce(
+          (total, count) => total + count,
+          0,
+        );
+      }
+      function caseOperation(operationId) {
+        return CASE_OPERATIONS.find((operation) => operation.id === operationId);
+      }
       function saveInventory() {
         try {
           localStorage.setItem(INV_KEY, JSON.stringify(accountInv));

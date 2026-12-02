@@ -40,15 +40,19 @@ function matchMVP() {
             (won ? COIN_REWARDS.win : 0) +
             (isMvp ? COIN_REWARDS.mvp : 0),
           map = (maps().find((m) => m.g === curG) || {}).n || "",
-          freeCase = isMvp && map === "Cataclysm" && accountInv.cases < 999;
+          freeCase =
+            isMvp &&
+            map === "Cataclysm" &&
+            totalCaseCount() < 999;
         if (!coins && !freeCase) return "";
         const beforeCoins = accountInv.coins,
-          beforeCases = accountInv.cases;
+          operationId = DEFAULT_CASE_OPERATION.id,
+          beforeCases = caseCount(operationId);
         accountInv.coins = Math.min(999999999, accountInv.coins + coins);
-        if (freeCase) accountInv.cases++;
+        if (freeCase) accountInv.caseCounts[operationId]++;
         if (!saveInventory()) {
           accountInv.coins = beforeCoins;
-          accountInv.cases = beforeCases;
+          accountInv.caseCounts[operationId] = beforeCases;
           return "Falha ao salvar as recompensas no inventário.";
         }
         inventoryNotice =
@@ -60,17 +64,31 @@ function matchMVP() {
           "Recompensas: +" +
           coins +
           " moedas" +
-          (freeCase ? " e uma caixa grátis (MVP em Cataclysm)." : "") +
+          (freeCase
+            ? " e uma caixa grátis da " + DEFAULT_CASE_OPERATION.name + "."
+            : "") +
           (isMvp ? " · MVP" : "")
         );
       }
       $("invOpen").onclick = openInventory;
-      $("shopOpen").onclick = () => {
-        openInventory();
-        inventoryTab = "shop";
-        renderInventory();
-      };
+      $("shopOpen").onclick = openShop;
       $("invClose").onclick = closeInventory;
+      $("shopClose").onclick = closeShop;
+      $("shopScreen").addEventListener("click", (e) => {
+        const tab = e.target.closest("[data-shop-tab]"),
+          buy = e.target.closest("[data-buy-case]"),
+          buyItem = e.target.closest("[data-buy-item]"),
+          equipItem = e.target.closest("[data-equip-item]"),
+          unequipItem = e.target.closest("[data-unequip-item]");
+        if (tab) {
+          shopTab = tab.dataset.shopTab;
+          inventoryNotice = "";
+          renderShop();
+        } else if (buyItem) buyBananaKatana();
+        else if (equipItem) equipBananaKatana();
+        else if (unequipItem) unequipBananaKatana();
+        else if (buy) buyOperationCase(buy.dataset.buyCase);
+      });
       $("inventoryScreen").addEventListener("click", (e) => {
         const tab = e.target.closest("[data-inv-tab]"),
           team = e.target.closest("[data-inv-team]"),
@@ -116,8 +134,14 @@ function matchMVP() {
             (s) => s.uid === skin.dataset.equipSkin,
           );
           if (owned) {
-            const previous = accountInv.equipped[owned.weapon];
+            const previous = accountInv.equipped[owned.weapon],
+              previousItem =
+                owned.weapon === "faca"
+                  ? accountInv.equippedItems.faca
+                  : null;
             accountInv.equipped[owned.weapon] = owned.uid;
+            if (owned.weapon === "faca")
+              delete accountInv.equippedItems.faca;
             inventoryNotice =
               "Skin equipada em " +
               (WP[owned.weapon]
@@ -131,16 +155,25 @@ function matchMVP() {
             if (!saveInventory()) {
               if (previous) accountInv.equipped[owned.weapon] = previous;
               else delete accountInv.equipped[owned.weapon];
+              if (previousItem)
+                accountInv.equippedItems.faca = previousItem;
             }
             renderInventory();
           }
-        } else if (open) openSkinCase();
+        } else if (open) openSkinCase(open.dataset.openCase);
         else if (buyItem) buyBananaKatana();
         else if (equipItem) equipBananaKatana();
         else if (unequipItem) unequipBananaKatana();
-        else if (buy) buyCataclysmCase();
+        else if (buy) buyOperationCase(buy.dataset.buyCase);
         else if (done) {
           $("caseOpeningOverlay").hidden = true;
           renderInventory();
         }
+      });
+      $("inventoryScreen").addEventListener("change", (e) => {
+        const select = e.target.closest("[data-case-operation]");
+        if (!select) return;
+        selectedCaseOperation = select.value;
+        inventoryNotice = "";
+        renderInventory();
       });

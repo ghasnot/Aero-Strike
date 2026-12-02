@@ -32,55 +32,67 @@
         }
       });
       let promoMsg = "";
+      function renderPromoResult() {
+        if ($("shopScreen").classList.contains("show")) renderShop();
+        else renderInventory();
+      }
       function promoHTML() {
         const m = promoMsg;
         promoMsg = "";
         return (
           '<div class="shop-code"><div class="shop-code-info"><b>RESGATAR CÓDIGO</b><small>Digite um código para receber itens ou coleções.</small></div><form data-redeem-form autocomplete="off"><input id="promoCode" maxlength="24" placeholder="CÓDIGO"><button type="submit" class="inv-store-buy" style="margin:0">RESGATAR</button></form></div>' +
-          (m ? '<div class="shop-code-message">' + m + "</div>" : "")
+          (m
+            ? '<div class="shop-code-message">' + escapeHTML(m) + "</div>"
+            : "")
         );
       }
       async function redeemCode(raw) {
         const code = String(raw || "").trim().toUpperCase();
         if (!code) {
           promoMsg = "Digite um código.";
-          renderInventory();
+          renderPromoResult();
           return;
         }
         const hash = await promoHash(code);
         if (!hash) {
           promoMsg = "Navegador incompatível com a proteção dos códigos.";
-          renderInventory();
+          renderPromoResult();
           return;
         }
         const promo = PROMO_CODES[hash];
         if (!promo) {
           promoMsg = "Código inválido.";
-          renderInventory();
+          renderPromoResult();
           return;
         }
         if (accountInv.redeemedCodes.includes(hash)) {
           promoMsg = "Código já resgatado.";
-          renderInventory();
+          renderPromoResult();
           return;
         }
         if (promo.cases) {
-          if (accountInv.cases >= 999) {
+          if (totalCaseCount() + promo.cases > 999) {
             promoMsg = "Limite de caixas atingido.";
-            renderInventory();
+            renderPromoResult();
             return;
           }
-          const previousCases = accountInv.cases,
+          const operationId = DEFAULT_CASE_OPERATION.id,
+            previousCases = caseCount(operationId),
             previousCodes = accountInv.redeemedCodes.length;
-          accountInv.cases += promo.cases;
+          accountInv.caseCounts[operationId] += promo.cases;
           accountInv.redeemedCodes.push(hash);
           if (!saveInventory()) {
-            accountInv.cases = previousCases;
+            accountInv.caseCounts[operationId] = previousCases;
             accountInv.redeemedCodes.length = previousCodes;
           } else {
-            promoMsg = "Código resgatado! Você ganhou uma caixa Operação: Cataclysm.";
+            promoMsg =
+              "Código resgatado! Você ganhou " +
+              promo.cases +
+              (promo.cases > 1 ? " caixas da " : " caixa da ") +
+              DEFAULT_CASE_OPERATION.name +
+              ".";
           }
-          renderInventory();
+          renderPromoResult();
           return;
         }
         if (promo.coins) {
@@ -94,7 +106,7 @@
           } else {
             promoMsg = "Código resgatado! Você ganhou " + promo.coins + " moedas.";
           }
-          renderInventory();
+          renderPromoResult();
           return;
         }
         const col = CASE_COLLECTIONS.find((c) => c.id === promo.collection),
@@ -103,12 +115,12 @@
           );
         if (!fresh.length) {
           promoMsg = "Código já resgatado: você já possui a coleção " + col.name + ".";
-          renderInventory();
+          renderPromoResult();
           return;
         }
         if (accountInv.skins.length + fresh.length > 200) {
           promoMsg = "Inventário de skins cheio (máximo 200).";
-          renderInventory();
+          renderPromoResult();
           return;
         }
         const before = accountInv.skins.length,
@@ -125,9 +137,15 @@
         } else {
           promoMsg = "Código resgatado! Coleção " + col.name + ": " + fresh.map((i) => i[2]).join(", ") + ".";
         }
-        renderInventory();
+        renderPromoResult();
       }
       $("inventoryScreen").addEventListener("submit", (e) => {
+        const f = e.target.closest("[data-redeem-form]");
+        if (!f) return;
+        e.preventDefault();
+        redeemCode(f.querySelector("input").value);
+      });
+      $("shopScreen").addEventListener("submit", (e) => {
         const f = e.target.closest("[data-redeem-form]");
         if (!f) return;
         e.preventDefault();

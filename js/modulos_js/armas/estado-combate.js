@@ -1421,7 +1421,7 @@
         knifeG.position.set(
           0.26,
           -0.28 + Math.sin(bob) * (moving ? 0.012 : 0.003),
-          -0.5,
+          -0.5 - ((bananaG.visible || batG.visible) ? kick * 0.9 : 0),
         );
         knifeG.rotation.set(-1.25 + kick * 3, 0, -0.25 - kick * 4);
         knifeG.position.x += Math.cos(bob) * (moving ? 0.018 : 0);

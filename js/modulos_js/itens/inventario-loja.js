@@ -81,12 +81,29 @@ const SHP = new Set([
           '">AMBOS</button></div><div><b>LOADOUT DA EQUIPE</b><br><small>Escolha até 5 itens por categoria. Apenas estes aparecem na loja [B] do lado selecionado.</small></div></div><div class="inv-loadouts">' +
           cols +
           '</div><div class="inv-footer"><span class="inv-note">A pistola inicial será a primeira selecionada. Camisas usam o lado CT/TR; o Taco substitui a faca equipada.</span><span class="inv-note">' +
-          inventoryNotice +
+          escapeHTML(inventoryNotice) +
           "</span></div>"
         );
       }
-      function caseArtHTML() {
-        return '<div class="inv-case-art"><img src="img/emblema%20opera%C3%A7%C3%A3o%20cataclysm.webp" alt="Emblema da Operação: Cataclysm"></div>';
+      function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, (character) =>
+          ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          })[character],
+        );
+      }
+      function caseArtHTML(operation) {
+        return (
+          '<div class="inv-case-art"><img src="' +
+          escapeHTML(operation.artwork) +
+          '" alt="' +
+          escapeHTML(operation.name) +
+          '"></div>'
+        );
       }
       function inventorySkinGroups() {
         return [
@@ -146,7 +163,7 @@ const SHP = new Set([
             " item(ns)</span></div>",
           footer =
             '<div class="inv-footer"><span class="inv-note">Skins e loadouts ficam salvos neste navegador.</span><span class="inv-note">' +
-            inventoryNotice +
+            escapeHTML(inventoryNotice) +
             "</span></div>";
         if (!inventorySkinSelection) {
           const groups = inventorySkinGroups()
@@ -159,9 +176,13 @@ const SHP = new Set([
                   .map((item) => {
                     const id = typeof item === "string" ? item : item.id,
                       itemName = inventorySkinTargetName(id),
-                      count = accountInv.skins.filter(
-                        (skin) => skin.weapon === id,
-                      ).length;
+                      count =
+                        accountInv.skins.filter(
+                          (skin) => skin.weapon === id,
+                        ).length +
+                        (id === "faca" && accountInv.items.includes("banana-katana")
+                          ? 1
+                          : 0);
                     return (
                       '<button type="button" class="inv-skin-target" data-skin-target="' +
                       id +
@@ -195,17 +216,17 @@ const SHP = new Set([
               active = accountInv.equipped[s.weapon] === s.uid;
             return (
               '<article class="inv-skin"><div class="inv-swatch ' +
-              def.pattern +
+              escapeHTML(def.pattern) +
               '" style="--skin:' +
               invHex(def.color) +
               ";--accent:" +
               invHex(def.accent) +
               '"></div><b>' +
-              def.name +
+              escapeHTML(def.name) +
               "</b><br><small>" +
-              def.collectionName +
+              escapeHTML(def.collectionName) +
               " · " +
-              def.rarity +
+              escapeHTML(def.rarity) +
               '</small><button type="button" ' +
               (active
                 ? 'data-unequip-skin="' + s.weapon + '"'
@@ -215,7 +236,18 @@ const SHP = new Set([
               "</button></article>"
             );
             })
-            .join("");
+            .join("") +
+            (target === "faca" && accountInv.items.includes("banana-katana")
+              ? '<article class="inv-skin"><div class="inv-swatch banana-katana"></div><b>Banana Katana</b><br><small>Skin especial · faca</small><button type="button" ' +
+                (accountInv.equippedItems.faca === "banana-katana"
+                  ? 'data-unequip-item="banana-katana"'
+                  : 'data-equip-item="banana-katana"') +
+                ">" +
+                (accountInv.equippedItems.faca === "banana-katana"
+                  ? "DESEQUIPAR"
+                  : "EQUIPAR") +
+                "</button></article>"
+              : "");
         return (
           toolbar +
           '<section class="inv-skin-detail"><div class="inv-skin-detail-head"><div class="inv-skin-detail-icon">' +
@@ -225,7 +257,10 @@ const SHP = new Set([
           "</h3><p>" +
           inventorySkinTargetDescription(target) +
           '</p></div><button type="button" class="inv-skin-back" data-skin-back>VOLTAR</button></div><div class="inv-skin-owned"><h4>SKINS DESBLOQUEADAS · ' +
-          weaponSkins.length +
+          (weaponSkins.length +
+            (target === "faca" && accountInv.items.includes("banana-katana")
+              ? 1
+              : 0)) +
           "</h4>" +
           (cards
             ? '<div class="inv-skins">' + cards + "</div>"
@@ -234,60 +269,101 @@ const SHP = new Set([
           footer
         );
       }
-      function caseOpeningHTML() {
-        return '<div id="caseOpeningOverlay" class="case-opening-overlay" hidden><div class="case-opening-panel"><h3>OPERAÇÃO: CATACLYSM</h3><div class="opening-window" id="openingWindow"><div class="opening-track" id="openingTrack"></div><i class="opening-marker"></i></div><div class="opening-result" id="openingResult"></div><button type="button" id="openingDone" data-opening-done hidden>CONTINUAR</button></div></div>';
+      function caseOpeningHTML(operation) {
+        return (
+          '<div id="caseOpeningOverlay" class="case-opening-overlay" hidden><div class="case-opening-panel"><h3>' +
+          escapeHTML(operation.name) +
+          '</h3><div class="opening-window" id="openingWindow"><div class="opening-track" id="openingTrack"></div><i class="opening-marker"></i></div><div class="opening-result" id="openingResult"></div><button type="button" id="openingDone" data-opening-done hidden>CONTINUAR</button></div></div>'
+        );
       }
       function inventoryCaseHTML() {
-        const rewards = CASE_COLLECTIONS.map(
+        const operation = caseOperation(selectedCaseOperation),
+          collections = operation.collections.map((id) =>
+            CASE_COLLECTIONS.find((collection) => collection.id === id),
+          ),
+          rewards = collections.map(
           (c) =>
             '<div class="inv-drop" style="--skin:' +
             invHex(c.color) +
             '"><span class="inv-swatch ' +
             c.pattern +
             '"></span><b>' +
-            c.name +
+            escapeHTML(c.name) +
             "</b><small>" +
-            c.rarity +
+            escapeHTML(c.rarity) +
             " · " +
             c.weight +
             "%</small>" +
-            c.items.map((i) => "<small>" + i[2] + "</small>").join("") +
+            c.items
+              .map((i) => "<small>" + escapeHTML(i[2]) + "</small>")
+              .join("") +
             "</div>",
         ).join("");
         return (
-          '<div class="inv-case-row"><div class="inv-case-open"><small>AERO STRIKE · CAIXA DE SKINS</small><h3>OPERAÇÃO: CATACLYSM</h3><span class="inv-note">Disponíveis: ' +
-          accountInv.cases +
-          '</span><small class="inv-note">Skins repetidas viram moedas conforme a raridade: 10 a 300.</small><button type="button" data-open-case ' +
-          (accountInv.cases ? "" : "disabled") +
+          '<label class="inv-case-choice">Caixa de operação<select data-case-operation>' +
+          CASE_OPERATIONS.map(
+            (item) =>
+              '<option value="' +
+              escapeHTML(item.id) +
+              '"' +
+              (item.id === operation.id ? " selected" : "") +
+              ">" +
+              escapeHTML(item.name) +
+              "</option>",
+          ).join("") +
+          '</select></label><div class="inv-case-row"><div class="inv-case-open"><small>' +
+          escapeHTML(operation.caseName.toUpperCase()) +
+          "</small><h3>" +
+          escapeHTML(operation.name) +
+          '</h3><span class="inv-note">Disponíveis: ' +
+          caseCount(operation.id) +
+          '</span><small class="inv-note">Skins repetidas viram moedas conforme a raridade.</small><button type="button" data-open-case="' +
+          escapeHTML(operation.id) +
+          '" ' +
+          (caseCount(operation.id) ? "" : "disabled") +
           ">ABRIR CAIXA</button></div>" +
-          caseArtHTML() +
+          caseArtHTML(operation) +
           "</div>" +
           (inventoryNotice
-            ? '<div class="inv-result">' + inventoryNotice + "</div>"
+            ? '<div class="inv-result">' + escapeHTML(inventoryNotice) + "</div>"
             : "") +
-          '<div class="inv-drops>' +
+          '<div class="inv-drops">' +
           rewards +
           "</div>" +
-          caseOpeningHTML()
+          caseOpeningHTML(operation)
         );
       }
       function inventoryShopHTML() {
+        const operations = CASE_OPERATIONS.map(
+          (operation) =>
+            '<div class="inv-case-row"><div class="inv-case-open"><small>' +
+            escapeHTML(operation.caseName.toUpperCase()) +
+            "</small><h3>" +
+            escapeHTML(operation.name) +
+            '</h3><span class="inv-price">' +
+            operation.price +
+            ' moedas</span><button class="inv-store-buy" type="button" data-buy-case="' +
+            escapeHTML(operation.id) +
+            '" ' +
+            (accountInv.coins < operation.price || totalCaseCount() >= 999
+              ? "disabled"
+              : "") +
+            '>COMPRAR CAIXA</button><div class="inv-note">Disponíveis: ' +
+            caseCount(operation.id) +
+            "</div></div>" +
+            caseArtHTML(operation) +
+            "</div>",
+        ).join("");
         return (
           '<div class="inv-toolbar"><div><b>LOJA DE CAIXAS</b><br><small>Use moedas ganhas nas partidas para adquirir caixas.</small></div><span class="inv-price">◉ ' +
           accountInv.coins +
           " moedas</span></div>" +
           promoHTML() +
-          '<div class="inv-case">' +
-          caseArtHTML() +
-          '<div class="inv-case-info"><small>CAIXA DE SKINS · 6 COLEÇÕES</small><h3>OPERAÇÃO: CATACLYSM</h3><p>Inclui Leopardo, Blueprint, Minimalist, Portrait, Red Outline e Triple T. As chances diminuem conforme a raridade aumenta: 45% Comum a 1% Especial.</p><div class="inv-price">' +
-          CASE_PRICE +
-          ' moedas</div><div class="inv-shop-note">Abates +2 · Assistências +1 · Vitória +10 · MVP +25 moedas. MVP em Cataclysm também recebe uma caixa grátis.</div><button class="inv-store-buy" type="button" data-buy-case ' +
-          (accountInv.coins < CASE_PRICE ? "disabled" : "") +
-          '>COMPRAR CAIXA</button><div class="inv-note">Caixas disponíveis: ' +
-          accountInv.cases +
-          "</div></div></div>" +
+          '<div class="inv-operation-list">' +
+          operations +
+          '</div><div class="inv-shop-note">Abates +2 · Assistências +1 · Vitória +10 · MVP +25 moedas. MVP em Cataclysm também recebe uma caixa grátis.</div>' +
           (inventoryNotice
-            ? '<div class="inv-result">' + inventoryNotice + "</div>"
+            ? '<div class="inv-result">' + escapeHTML(inventoryNotice) + "</div>"
             : "")
         );
       }
@@ -298,22 +374,46 @@ const SHP = new Set([
             b.classList.toggle("active", b.dataset.invTab === inventoryTab),
           );
         $("invContent").innerHTML =
-          inventoryTab === "items"
-            ? inventoryItemsHTML()
-            : inventoryTab === "shop"
-              ? inventoryShopHTML()
+          inventoryTab === "loadout"
+            ? inventoryLoadoutHTML()
+            : inventoryTab === "skins"
+              ? inventorySkinsHTML()
               : inventoryCaseHTML();
+      }
+      function renderShop() {
+        document
+          .querySelectorAll("[data-shop-tab]")
+          .forEach((b) =>
+            b.classList.toggle("active", b.dataset.shopTab === shopTab),
+          );
+        $("shopContent").innerHTML =
+          shopTab === "items"
+            ? inventoryItemsHTML()
+            : inventoryShopHTML();
       }
       function openInventory() {
         if (state !== "menu") return;
         $("lb").classList.remove("show");
+        $("shopScreen").classList.remove("show");
         $("inventoryScreen").classList.add("show");
         inventoryNotice = "";
         renderInventory();
       }
+      function openShop() {
+        if (state !== "menu") return;
+        $("lb").classList.remove("show");
+        $("inventoryScreen").classList.remove("show");
+        $("shopScreen").classList.add("show");
+        inventoryNotice = "";
+        renderShop();
+      }
       function closeInventory() {
         if (caseOpening) return;
         $("inventoryScreen").classList.remove("show");
+        showMenu();
+      }
+      function closeShop() {
+        $("shopScreen").classList.remove("show");
         showMenu();
       }
       function toggleLoadoutItem(id) {
@@ -356,28 +456,36 @@ const SHP = new Set([
           });
         renderInventory();
       }
-      function buyCataclysmCase() {
-        if (accountInv.coins < CASE_PRICE) {
+      function buyOperationCase(operationId) {
+        const operation = caseOperation(operationId);
+        if (!operation) {
+          inventoryNotice = "Caixa de operação inválida.";
+          renderShop();
+          return;
+        }
+        if (accountInv.coins < operation.price) {
           inventoryNotice =
-            "Moedas insuficientes. A caixa custa " + CASE_PRICE + " moedas.";
-          renderInventory();
+            "Moedas insuficientes. A caixa custa " +
+            operation.price +
+            " moedas.";
+          renderShop();
           return;
         }
-        if (accountInv.cases >= 999) {
+        if (totalCaseCount() >= 999) {
           inventoryNotice = "Limite de caixas atingido.";
-          renderInventory();
+          renderShop();
           return;
         }
-        accountInv.coins -= CASE_PRICE;
-        accountInv.cases++;
-        inventoryNotice = "Caixa Operação: Cataclysm comprada.";
+        accountInv.coins -= operation.price;
+        accountInv.caseCounts[operation.id]++;
+        inventoryNotice = operation.caseName + " comprada.";
         if (!saveInventory()) {
-          accountInv.coins += CASE_PRICE;
-          accountInv.cases--;
-          renderInventory();
+          accountInv.coins += operation.price;
+          accountInv.caseCounts[operation.id]--;
+          renderShop();
           return;
         }
-        renderInventory();
+        renderShop();
       }
       function openingCardHTML(id, isWinner = false) {
         const def = skinDefinition(id);
@@ -388,27 +496,37 @@ const SHP = new Set([
           return '<div class="opening-item opening-mystery" aria-label="Item especial">?</div>';
         return (
           '<div class="opening-item"><div class="opening-thumb inv-swatch ' +
-          def.pattern +
+          escapeHTML(def.pattern) +
           '" style="--skin:' +
           invHex(def.color) +
           ";--accent:" +
           invHex(def.accent) +
           '"></div><b>' +
-          def.name +
+          escapeHTML(def.name) +
           "</b></div>"
         );
       }
-      function openSkinCase() {
+      function openSkinCase(operationId) {
         if (caseOpening) return;
-        if (accountInv.cases < 1) {
-          inventoryNotice = "Você não tem caixas disponíveis.";
+        const operation = caseOperation(operationId);
+        if (!operation) {
+          inventoryNotice = "Caixa de operação inválida.";
           renderInventory();
           return;
         }
-        const all = CASE_COLLECTIONS.flatMap((c) => c.items.map((i) => i[0]));
-        let roll = Math.random() * 100,
-          collection = CASE_COLLECTIONS[CASE_COLLECTIONS.length - 1];
-        for (const candidate of CASE_COLLECTIONS) {
+        if (caseCount(operation.id) < 1) {
+          inventoryNotice = "Você não tem caixas desta operação.";
+          renderInventory();
+          return;
+        }
+        const collections = operation.collections.map((id) =>
+            CASE_COLLECTIONS.find((collection) => collection.id === id),
+          ),
+          all = collections.flatMap((c) => c.items.map((i) => i[0])),
+          totalWeight = collections.reduce((sum, c) => sum + c.weight, 0);
+        let roll = Math.random() * totalWeight,
+          collection = collections[collections.length - 1];
+        for (const candidate of collections) {
           roll -= candidate.weight;
           if (roll < 0) {
             collection = candidate;
@@ -459,8 +577,8 @@ const SHP = new Set([
           finished = true;
           clearTimeout(timer);
           caseOpening = false;
-          if (accountInv.cases < 1) {
-            inventoryNotice = "Você não tem caixas disponíveis.";
+          if (caseCount(operation.id) < 1) {
+            inventoryNotice = "Você não tem caixas desta operação.";
             $("openingResult").textContent = inventoryNotice;
           } else {
             const isDuplicate = accountInv.skins.some(
@@ -472,7 +590,7 @@ const SHP = new Set([
               $("openingResult").textContent = inventoryNotice;
             } else {
               const beforeCoins = accountInv.coins;
-              accountInv.cases--;
+              accountInv.caseCounts[operation.id]--;
               if (isDuplicate) {
                 const coins = DUPLICATE_SKIN_COINS[def.rarity] || 0;
                 accountInv.coins = Math.min(
@@ -504,7 +622,7 @@ const SHP = new Set([
                   ")";
               }
               if (!saveInventory()) {
-                accountInv.cases++;
+                accountInv.caseCounts[operation.id]++;
                 accountInv.coins = beforeCoins;
                 if (!isDuplicate) accountInv.skins.pop();
                 inventoryNotice = "Falha ao salvar a recompensa no inventário.";
@@ -558,7 +676,7 @@ const SHP = new Set([
               '>500 MOEDAS</button>') +
           "</article></div></section></section>" +
           (inventoryNotice
-            ? '<div class="inv-result">' + inventoryNotice + "</div>"
+            ? '<div class="inv-result">' + escapeHTML(inventoryNotice) + "</div>"
             : "")
         );
       }
@@ -566,7 +684,7 @@ const SHP = new Set([
         if (accountInv.items.includes("banana-katana")) return;
         if (accountInv.coins < 500) {
           inventoryNotice = "Moedas insuficientes. A Banana Katana custa 500 moedas.";
-          renderInventory();
+          renderShop();
           return;
         }
         accountInv.coins -= 500;
@@ -577,18 +695,22 @@ const SHP = new Set([
           accountInv.items.pop();
           inventoryNotice = "Falha ao salvar a compra.";
         }
-        renderInventory();
+        renderShop();
       }
       function equipBananaKatana() {
         if (!accountInv.items.includes("banana-katana")) return;
-        const previous = accountInv.equippedItems.faca;
+        const previous = accountInv.equippedItems.faca,
+          previousSkin = accountInv.equipped.faca;
         accountInv.equippedItems.faca = "banana-katana";
+        delete accountInv.equipped.faca;
         inventoryNotice = "Banana Katana equipada.";
         if (!saveInventory()) {
           if (previous) accountInv.equippedItems.faca = previous;
           else delete accountInv.equippedItems.faca;
+          if (previousSkin) accountInv.equipped.faca = previousSkin;
         }
-        renderInventory();
+        if ($("inventoryScreen").classList.contains("show")) renderInventory();
+        else renderShop();
       }
       function unequipBananaKatana() {
         const previous = accountInv.equippedItems.faca;
@@ -596,5 +718,6 @@ const SHP = new Set([
         inventoryNotice = "Banana Katana desequipada.";
         if (!saveInventory() && previous)
           accountInv.equippedItems.faca = previous;
-        renderInventory();
+        if ($("inventoryScreen").classList.contains("show")) renderInventory();
+        else renderShop();
       }

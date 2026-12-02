@@ -162,8 +162,18 @@ const OVB = () => {
             ],
           }).map((a, i) => ({ n: a[0], t: "", g: a[1] })),
         ),
-        maps = () =>
-          CUS ? MP.concat([{ n: "Meu mapa", t: "CUSTOM", g: CUS }]) : MP;
+        CONTENT_MAPS = { value: null },
+        maps = () => {
+          if (!CONTENT_MAPS.value)
+            CONTENT_MAPS.value = MAP_DEFINITIONS.map((map) => {
+              const grid = map.grid.slice();
+              grid.meta = map.meta;
+              return { n: map.name, t: "CUSTOM", g: grid };
+            });
+          return MP.concat(CONTENT_MAPS.value).concat(
+            CUS ? [{ n: "Meu mapa", t: "CUSTOM", g: CUS }] : [],
+          );
+        };
       const LD = {
         train:
           "Campo de tiro exclusivo com um dummy que reaparece para conferir o dano. Aperte [B] para testar qualquer arma e equipamento.",
@@ -281,7 +291,7 @@ const OVB = () => {
         ).join("");
         $("mpl").innerHTML =
           "◀ MAPA: <b>" +
-          (lmode === "train" ? "Campo de Treinamento" : ms[mi].n) +
+          (lmode === "train" ? "Campo de Treinamento" : esc(ms[mi].n)) +
           "</b> ▶";
         $("mpl").style.pointerEvents = lmode === "train" ? "none" : "auto";
         $("rec").textContent = "RECORDE: ONDA " + rc;
